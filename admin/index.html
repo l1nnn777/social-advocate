@@ -1,0 +1,1714 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Панель управления — Социальный Адвокат</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --ink:#0a0a0f;--cream:#f5f1ea;--warm:#ede8df;--gold:#b89a4a;--gold2:#d4b46a;
+      --muted:#6e6a60;--line:rgba(10,10,15,.1);--white:#fff;--bg:#f0ece4;
+      --new:#2563eb;--prog:#d97706;--done:#16a34a;--red:#dc2626;--sidebar:#0a0a0f;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+
+    /* SVG icons helper */
+    .ic{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+    .ic svg{display:block}
+
+    /* ── LOGIN ───────────────────────────────────────── */
+    #lp{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--ink)}
+    .lb{background:var(--cream);max-width:420px;width:100%;padding:52px 44px;animation:fu .5s ease}
+    @keyframes fu{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+    .lb-logo{text-align:center;margin-bottom:36px}
+    .lb-logo .lb-ic{width:56px;height:56px;border:1px solid var(--gold);display:grid;place-items:center;margin:0 auto 16px}
+    .lb-logo h1{font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:400}
+    .lb-logo p{font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-top:5px}
+    .lf{margin-bottom:18px}
+    .lf label{display:block;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+    .lf input{width:100%;padding:13px 16px;border:1px solid var(--line);background:var(--white);font-family:'Outfit',sans-serif;font-size:.9rem;color:var(--ink);outline:none;transition:border-color .2s}
+    .lf input:focus{border-color:var(--gold)}
+    .lbtn{width:100%;background:var(--ink);color:var(--white);font-family:'Outfit',sans-serif;font-size:.84rem;font-weight:500;letter-spacing:.12em;text-transform:uppercase;padding:15px;border:none;cursor:pointer;transition:background .2s;margin-top:6px;position:relative;overflow:hidden}
+    .lbtn::before{content:'';position:absolute;inset:0;background:var(--gold);transform:scaleX(0);transform-origin:left;transition:transform .35s}
+    .lbtn:hover::before{transform:scaleX(1)}
+    .lbtn span{position:relative;z-index:1}
+    .lerr{color:var(--red);font-size:.82rem;text-align:center;margin-top:12px}
+
+    /* ── LAYOUT ──────────────────────────────────────── */
+    #dp{display:none;min-height:100vh}
+    .sidebar{width:252px;background:var(--sidebar);position:fixed;top:0;left:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column;z-index:50}
+    .sb-brand{padding:24px 22px;border-bottom:1px solid rgba(255,255,255,.06);display:flex;align-items:center;gap:12px}
+    .sb-brand-ic{width:36px;height:36px;border:1px solid rgba(184,154,74,.4);display:grid;place-items:center;flex-shrink:0}
+    .sb-brand h2{font-family:'Playfair Display',serif;font-size:.95rem;font-weight:400;color:var(--white);line-height:1.3}
+    .sb-brand p{font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.28);margin-top:3px}
+    .sb-nav{padding:14px 0;flex:1}
+    .sb-lbl{font-size:.6rem;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.18);padding:0 22px;margin:14px 0 5px}
+    .sb-item{display:flex;align-items:center;gap:11px;padding:11px 22px;cursor:pointer;color:rgba(255,255,255,.45);font-size:.85rem;transition:all .2s;border-left:2px solid transparent;user-select:none}
+    .sb-item:hover{color:var(--white);background:rgba(255,255,255,.04)}
+    .sb-item.active{color:var(--white);background:rgba(184,154,74,.1);border-left-color:var(--gold)}
+    .sb-item svg{opacity:.6;transition:opacity .2s;flex-shrink:0}
+    .sb-item:hover svg,.sb-item.active svg{opacity:1}
+    .sb-badge{margin-left:auto;background:var(--red);color:var(--white);font-size:.62rem;padding:1px 7px;border-radius:10px;font-weight:600}
+    .sb-footer{padding:16px 22px;border-top:1px solid rgba(255,255,255,.06)}
+    .sb-admin{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+    .sb-av{width:34px;height:34px;background:var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--white);font-size:.82rem;font-weight:600;flex-shrink:0}
+    .sb-aname{font-size:.82rem;color:rgba(255,255,255,.8)}
+    .sb-arole{font-size:.66rem;color:rgba(255,255,255,.3)}
+    .sb-logout{width:100%;background:rgba(255,255,255,.05);color:rgba(255,255,255,.4);border:1px solid rgba(255,255,255,.08);font-family:'Outfit',sans-serif;font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;padding:9px;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px}
+    .sb-logout:hover{background:rgba(220,38,38,.15);color:#fc8181;border-color:rgba(220,38,38,.2)}
+
+    .main{margin-left:252px;min-height:100vh;display:flex;flex-direction:column}
+    .topbar{background:var(--white);padding:0 28px;height:62px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:40}
+    .topbar h1{font-family:'Playfair Display',serif;font-size:1.35rem;font-weight:400}
+    .topbar-right{font-size:.8rem;color:var(--muted)}
+    .content{padding:24px 28px;flex:1}
+
+    /* ── STAT CARDS ──────────────────────────────────── */
+    .stats-row{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:22px}
+    .sc{background:var(--white);padding:20px 18px;border-left:3px solid #ddd;position:relative;overflow:hidden}
+    .sc::after{content:'';position:absolute;bottom:0;left:3px;right:0;height:0;background:rgba(10,10,15,.02);transition:height .3s}
+    .sc:hover::after{height:100%}
+    .sc.s0{border-color:var(--ink)}.sc.s1{border-color:var(--new)}.sc.s2{border-color:var(--prog)}.sc.s3{border-color:var(--done)}.sc.s4{border-color:var(--gold)}
+    .sc-num{font-family:'Playfair Display',serif;font-size:2.4rem;font-weight:400;line-height:1;display:block;margin-bottom:6px}
+    .sc-lbl{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+    .sc-icon{position:absolute;top:16px;right:16px;opacity:.08}
+
+    /* ── TOOLBAR ─────────────────────────────────────── */
+    .toolbar{background:var(--white);padding:12px 18px;display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+    .tb-search{flex:1;min-width:180px;padding:9px 14px;border:1px solid var(--line);font-family:'Outfit',sans-serif;font-size:.87rem;color:var(--ink);outline:none;transition:border-color .2s}
+    .tb-search:focus{border-color:var(--gold)}
+    .tb-filter{display:flex;gap:6px;flex-wrap:wrap}
+    .fb{padding:7px 14px;border:1px solid var(--line);background:transparent;font-family:'Outfit',sans-serif;font-size:.73rem;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;color:var(--muted);transition:all .2s}
+    .fb:hover,.fb.active{background:var(--ink);color:var(--white);border-color:var(--ink)}
+    .btn-add{padding:9px 18px;background:var(--gold);color:var(--white);border:none;font-family:'Outfit',sans-serif;font-size:.76rem;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:background .2s;white-space:nowrap;display:inline-flex;align-items:center;gap:7px}
+    .btn-add:hover{background:var(--ink)}
+
+    /* ── TABLE ───────────────────────────────────────── */
+    .tbl-wrap{overflow-x:auto;background:var(--white)}
+    table{width:100%;border-collapse:collapse}
+    th{font-size:.67rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);padding:12px 18px;text-align:left;border-bottom:1px solid var(--line);font-weight:500;white-space:nowrap}
+    td{padding:13px 18px;border-bottom:1px solid var(--line);font-size:.86rem;vertical-align:middle}
+    tr:last-child td{border-bottom:none}
+    tr:hover td{background:#faf7f2}
+    .rnum{font-family:'Playfair Display',serif;font-size:1.05rem;color:var(--muted)}
+    .rname{font-weight:500;margin-bottom:2px}
+    .rsub{font-size:.77rem;color:var(--muted);margin-top:2px}
+    .rtext{max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:.83rem}
+    .rdate{font-size:.77rem;color:var(--muted);white-space:nowrap}
+
+    .badge{display:inline-flex;align-items:center;padding:3px 11px;font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;font-weight:500;white-space:nowrap}
+    .b-new{background:rgba(37,99,235,.1);color:var(--new)}
+    .b-in_progress,.b-active{background:rgba(217,119,6,.1);color:var(--prog)}
+    .b-closed{background:rgba(22,163,74,.1);color:var(--done)}
+
+    .ab{padding:6px 13px;border:1px solid var(--line);background:transparent;font-family:'Outfit',sans-serif;font-size:.73rem;cursor:pointer;color:var(--ink);transition:all .2s;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+    .ab:hover{background:var(--ink);color:var(--white);border-color:var(--ink)}
+    .ab.red:hover{background:var(--red);border-color:var(--red);color:var(--white)}
+    .ab-group{display:flex;gap:6px;flex-wrap:wrap}
+
+    .empty-state{text-align:center;padding:60px 20px;color:var(--muted)}
+    .empty-state svg{margin:0 auto 16px;display:block;opacity:.25}
+    .pager{display:flex;gap:6px;justify-content:center;margin-top:18px}
+    .pg{width:34px;height:34px;border:1px solid var(--line);background:var(--white);font-family:'Outfit',sans-serif;font-size:.83rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s}
+    .pg:hover,.pg.active{background:var(--ink);color:var(--white);border-color:var(--ink)}
+
+    /* ── DRAWER ──────────────────────────────────────── */
+    .dov{position:fixed;inset:0;z-index:200;background:rgba(10,10,15,.6);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .3s}
+    .dov.open{opacity:1;pointer-events:all}
+    .drawer{position:fixed;top:0;right:0;width:620px;max-width:100vw;height:100vh;background:var(--white);z-index:201;transform:translateX(100%);transition:transform .35s ease;display:flex;flex-direction:column}
+    .dov.open .drawer{transform:translateX(0)}
+    .dr-head{padding:22px 28px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:flex-start;flex-shrink:0}
+    .dr-head h2{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:400}
+    .dr-close{background:none;border:1px solid var(--line);cursor:pointer;width:34px;height:34px;display:grid;place-items:center;color:var(--muted);transition:all .2s}
+    .dr-close:hover{background:var(--ink);color:var(--white);border-color:var(--ink)}
+    .dr-body{padding:22px 28px;overflow-y:auto;flex:1}
+    .dr-tabs{display:flex;margin-bottom:22px;border-bottom:1px solid var(--line)}
+    .dr-tab{padding:9px 18px;font-size:.76rem;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .2s}
+    .dr-tab.active{color:var(--ink);border-bottom-color:var(--gold)}
+    .dr-panel{display:none}.dr-panel.active{display:block}
+    .ir{margin-bottom:14px}
+    .ir label{font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:4px}
+    .ir p{font-size:.9rem;line-height:1.7}
+    .ir2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .sep{height:1px;background:var(--line);margin:18px 0}
+
+    .di{width:100%;padding:11px 14px;border:1px solid var(--line);font-family:'Outfit',sans-serif;font-size:.88rem;color:var(--ink);outline:none;transition:border-color .2s;background:var(--cream);margin-bottom:12px}
+    .di:focus{border-color:var(--gold)}
+    textarea.di{min-height:100px;resize:vertical}
+    select.di{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='7'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236e6a60' fill='none' stroke-width='1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center}
+    .dlbl{font-size:.66rem;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;display:block}
+    .save-btn{width:100%;background:var(--ink);color:var(--white);font-family:'Outfit',sans-serif;font-size:.82rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;padding:14px;border:none;cursor:pointer;transition:background .2s;position:relative;overflow:hidden}
+    .save-btn::before{content:'';position:absolute;inset:0;background:var(--gold);transform:scaleX(0);transform-origin:left;transition:transform .35s}
+    .save-btn:hover::before{transform:scaleX(1)}
+    .save-btn span{position:relative;z-index:1}
+    .save-btn:disabled{opacity:.6;cursor:not-allowed}
+
+    /* Mini table inside drawer */
+    .mt{width:100%;border-collapse:collapse;font-size:.83rem}
+    .mt th{font-size:.63rem;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);font-weight:500}
+    .mt td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+    .mt tr:last-child td{border-bottom:none}
+    .mt tr:hover td{background:#faf7f2}
+
+
+
+    .total-bar span{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+    .total-bar strong{font-family:'Playfair Display',serif;font-size:1.4rem;color:var(--gold)}
+
+
+    /* File upload zone */
+    .upload-zone{border:1px dashed rgba(10,10,15,.2);padding:20px;text-align:center;cursor:pointer;transition:border-color .2s;margin-bottom:12px;background:var(--cream)}
+    .upload-zone:hover{border-color:var(--gold)}
+    .upload-zone input{display:none}
+    .upload-zone svg{margin:0 auto 8px;display:block;opacity:.3}
+    .upload-zone p{font-size:.82rem;color:var(--muted)}
+    .upload-zone strong{color:var(--gold)}
+    .file-chip{display:inline-flex;align-items:center;gap:8px;background:var(--warm);border:1px solid var(--line);padding:6px 12px;font-size:.8rem;margin:4px}
+    .file-chip svg{opacity:.5}
+
+    /* Lawyer profile card */
+    .lawyer-card{background:var(--cream);border:1px solid var(--line);padding:24px;margin-bottom:16px}
+    .lawyer-card-top{display:flex;align-items:center;gap:16px;margin-bottom:16px}
+    .lawyer-photo{width:64px;height:64px;background:var(--warm);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden;position:relative}
+    .lawyer-photo img{width:100%;height:100%;object-fit:cover}
+    .lawyer-photo-upload{position:absolute;inset:0;background:rgba(10,10,15,.6);display:none;align-items:center;justify-content:center;cursor:pointer}
+    .lawyer-photo:hover .lawyer-photo-upload{display:flex}
+    .lawyer-photo-upload svg{stroke:var(--white)}
+    .win-rate{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;color:var(--done);font-weight:500}
+    .win-rate::before{content:'';width:8px;height:8px;background:var(--done);border-radius:50%;display:block}
+
+    /* ── MODAL (add form) ────────────────────────────── */
+    .mov{position:fixed;inset:0;z-index:300;background:rgba(10,10,15,.7);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .3s}
+    .mov.open{opacity:1;pointer-events:all}
+    .mbox{background:var(--cream);max-width:560px;width:100%;max-height:90vh;overflow-y:auto;transform:translateY(16px);transition:transform .3s}
+    .mov.open .mbox{transform:translateY(0)}
+    .mh{padding:26px 30px 0;display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+    .mh h3{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:400}
+    .mc{padding:0 30px 30px}
+    .mi{width:100%;padding:12px 15px;border:1px solid var(--line);background:var(--white);font-family:'Outfit',sans-serif;font-size:.88rem;color:var(--ink);outline:none;transition:border-color .2s;margin-bottom:13px}
+    .mi:focus{border-color:var(--gold)}
+    select.mi{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='7'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236e6a60' fill='none' stroke-width='1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+    textarea.mi{min-height:80px;resize:vertical}
+    .mlbl{font-size:.66rem;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;display:block}
+    .msub{width:100%;background:var(--ink);color:var(--white);font-family:'Outfit',sans-serif;font-size:.82rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;padding:14px;border:none;cursor:pointer;transition:background .2s;position:relative;overflow:hidden}
+    .msub::before{content:'';position:absolute;inset:0;background:var(--gold);transform:scaleX(0);transform-origin:left;transition:transform .35s}
+    .msub:hover::before{transform:scaleX(1)}
+    .msub span{position:relative;z-index:1}
+    .merr{color:var(--red);font-size:.8rem;margin-top:10px;text-align:center}
+    .mi-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+    /* ── TOAST ───────────────────────────────────────── */
+    .toast{position:fixed;bottom:22px;right:22px;z-index:400;background:var(--ink);color:var(--white);padding:13px 22px;font-size:.85rem;transform:translateY(70px);opacity:0;transition:all .3s;pointer-events:none;display:flex;align-items:center;gap:10px}
+    .toast.show{transform:translateY(0);opacity:1}
+    .toast.ok{background:var(--done)}.toast.er{background:var(--red)}
+
+    @media(max-width:1200px){.stats-row{grid-template-columns:repeat(3,1fr)}}
+    @media(max-width:900px){.sidebar{transform:translateX(-260px)}.main{margin-left:0}}
+  </style>
+</head>
+<body>
+
+<!-- ═══ LOGIN ═══════════════════════════════════════════ -->
+<div id="lp">
+  <div class="lb">
+    <div class="lb-logo">
+      <div class="lb-ic">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.5"><path d="M12 2L3 7l9 5 9-5-9-5zM3 17l9 5 9-5M3 12l9 5 9-5"/></svg>
+      </div>
+      <h1>Панель управления</h1>
+      <p>Социальный Адвокат</p>
+    </div>
+    <div class="lf"><label>Логин</label><input type="text" id="li" placeholder="admin" onkeydown="if(event.key==='Enter')doLogin()"></div>
+    <div class="lf"><label>Пароль</label><input type="password" id="lp2" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"></div>
+    <button class="lbtn" onclick="doLogin()"><span>Войти в систему</span></button>
+    <div class="lerr" id="le"></div>
+  </div>
+</div>
+
+<!-- ═══ DASHBOARD ════════════════════════════════════════ -->
+<div id="dp">
+  <div class="sidebar">
+    <div class="sb-brand">
+      <div class="sb-brand-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.5"><path d="M12 2L3 7l9 5 9-5-9-5zM3 17l9 5 9-5M3 12l9 5 9-5"/></svg></div>
+      <div><h2>Социальный Адвокат</h2><p>Панель управления</p></div>
+    </div>
+    <div class="sb-nav">
+      <div class="sb-lbl">Главное</div>
+      <div class="sb-item active" data-sec="dashboard" onclick="goSec('dashboard',this)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        Дашборд
+      </div>
+      <div class="sb-lbl">Работа</div>
+      <div class="sb-item" data-sec="requests" onclick="goSec('requests',this)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        Обращения <span class="sb-badge" id="badgeNew"></span>
+      </div>
+      <div class="sb-item" data-sec="cases" onclick="goSec('cases',this)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg>
+        Дела
+      </div>
+      <div class="sb-item" data-sec="clients" onclick="goSec('clients',this)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+        Клиенты
+      </div>
+      <div class="sb-lbl">Справочники</div>
+      <div class="sb-item" id="navLawyers" data-sec="lawyers" onclick="goSec('lawyers',this)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/></svg>
+        Юристы
+      </div>
+      <div class="sb-item" data-sec="acts" onclick="goSec('acts',this)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+        Норм. акты
+      </div>
+      <div class="sb-lbl">Профиль</div>
+      <div class="sb-item" data-sec="myprofile" onclick="goSec('myprofile',this)" id="navMyProfile" style="display:none">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Мой профиль
+      </div>
+      <div class="sb-lbl">Сайт</div>
+      <div class="sb-item" onclick="window.open('/','_blank')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>
+        Открыть сайт
+      </div>
+    </div>
+    <div class="sb-footer">
+      <div class="sb-admin">
+        <div class="sb-av" id="sbAv">А</div>
+        <div><div class="sb-aname" id="sbName">Администратор</div><div class="sb-arole" id="sbRole">Администратор</div></div>
+      </div>
+      <button class="sb-logout" onclick="logout()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16,17 21,12 16,7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Выйти
+      </button>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <h1 id="secTitle">Дашборд</h1>
+      <div class="topbar-right" id="tbDate"></div>
+    </div>
+    <div class="content" id="mainContent">
+      <div class="empty-state"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12"/></svg><p>Загрузка...</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- DRAWER -->
+<div class="dov" id="dov" onclick="if(event.target===this)closeDrawer()">
+  <div class="drawer">
+    <div class="dr-head">
+      <div><h2 id="drTitle">—</h2><div id="drBadge" style="margin-top:8px"></div></div>
+      <button class="dr-close" onclick="closeDrawer()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="dr-body" id="drBody"></div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="mov" id="mov" onclick="if(event.target===this)closeMod()">
+  <div class="mbox">
+    <div class="mh">
+      <h3 id="mTitle">—</h3>
+      <button class="dr-close" onclick="closeMod()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="mc" id="mBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ════════════════════════════════════════════════════════════
+   ГЛОБАЛЬНОЕ СОСТОЯНИЕ ПРИЛОЖЕНИЯ
+   Все переменные, которые хранят текущее состояние интерфейса.
+   Значения сохраняются в localStorage и восстанавливаются при перезагрузке.
+════════════════════════════════════════════════════════════ */
+
+// JWT-токен авторизации. Передаётся в каждом API-запросе в заголовке Authorization.
+// null если пользователь не авторизован — показываем страницу входа.
+let token     = localStorage.getItem('adm_tok');
+
+// Имя вошедшего пользователя (администратора или юриста) для отображения в шапке
+let adminName = localStorage.getItem('adm_name') || 'Администратор';
+
+// Роль пользователя: 'admin' или 'lawyer'.
+// Определяет доступные разделы и операции (юрист не может удалять записи и т.д.)
+let userRole  = localStorage.getItem('adm_role') || 'admin';
+
+// ID вошедшего пользователя. Для юриста используется чтобы фильтровать
+// «только свои» дела и обращения, а также для редактирования профиля
+let userId    = localStorage.getItem('adm_id')   || '';
+
+// Текущий активный раздел панели (dashboard, requests, cases, clients, lawyers...)
+let curSec    = 'dashboard';
+
+// Текущий фильтр списка обращений: 'all', 'new', 'in_progress', 'closed'
+let curFilter = 'all';
+
+// Текущая страница пагинации (начинается с 1)
+let curPage   = 1;
+
+// Количество записей на одной странице таблицы
+const PER = 15;
+
+// allData — текущий отображаемый массив (обращения, дела или клиенты).
+// Используется для пагинации без повторных запросов к серверу.
+let allData = [];
+
+// Кешированные справочники — загружаются один раз при переходе в раздел.
+// Используются для выпадающих списков в формах
+let lawyers  = []; // Список всех юристов
+let acts     = []; // Список всех нормативных актов
+
+/* ════════════════════════════════════════════════════════════
+   ИНИЦИАЛИЗАЦИЯ — запускается когда DOM полностью загружен
+════════════════════════════════════════════════════════════ */
+
+window.addEventListener('DOMContentLoaded', () => {
+  // Выводим текущую дату в правом верхнем углу шапки
+  el('tbDate').textContent = new Date().toLocaleDateString('ru-RU', {
+    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+  });
+
+  // Если токен уже есть в localStorage — сразу показываем дашборд
+  // (пользователь ранее авторизовался и не выходил)
+  if (token) showDash();
+});
+
+/* ════════════════════════════════════════════════════════════
+   АВТОРИЗАЦИЯ
+════════════════════════════════════════════════════════════ */
+
+/**
+ * doLogin() — обрабатывает нажатие кнопки «Войти».
+ * Отправляет логин и пароль на сервер, получает JWT-токен.
+ * Работает для обоих типов пользователей: admin и lawyer.
+ */
+async function doLogin() {
+  const log = v('li');   // Значение поля логина
+  const pw  = v('lp2'); // Значение поля пароля
+  const err = el('le'); // DOM-элемент для вывода ошибки
+  err.textContent = '';  // Сбрасываем предыдущую ошибку
+
+  if (!log || !pw) return (err.textContent = 'Введите логин и пароль');
+
+  try {
+    // POST-запрос на единую точку входа (обрабатывает и admin, и lawyer)
+    const r = await fetch('/api/admin/login', {
+      method:  'POST',
+      headers: H(),
+      body:    JSON.stringify({ login: log, password: pw })
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error);
+
+    // Сохраняем данные сессии
+    token     = d.token;  // JWT-токен для всех последующих запросов
+    adminName = d.name;   // Имя для отображения в шапке
+    userRole  = d.role;   // Роль определяет доступные разделы
+
+    // Декодируем ID пользователя прямо из JWT-токена.
+    // JWT состоит из трёх частей через точку: header.payload.signature
+    // Payload — это base64-строка с данными пользователя
+    try { userId = JSON.parse(atob(d.token.split('.')[1])).id; } catch {}
+
+    // Сохраняем в localStorage — переживёт перезагрузку страницы
+    localStorage.setItem('adm_tok',  token);
+    localStorage.setItem('adm_name', adminName);
+    localStorage.setItem('adm_role', userRole);
+    localStorage.setItem('adm_id',   userId);
+
+    showDash(); // Переходим к панели управления
+  } catch(e) {
+    err.textContent = e.message; // Показываем ошибку от сервера
+  }
+}
+
+/**
+ * showDash() — показывает панель управления после успешного входа.
+ * Скрывает экран логина, настраивает интерфейс под роль пользователя.
+ */
+function showDash() {
+  el('lp').style.display  = 'none';  // Скрываем форму входа
+  el('dp').style.display  = 'block'; // Показываем дашборд
+
+  // Заполняем данные пользователя в сайдбаре
+  el('sbName').textContent = adminName;
+  el('sbAv').textContent   = adminName[0].toUpperCase(); // Первая буква имени как аватар
+  el('sbRole').textContent = userRole === 'admin' ? 'Администратор' : 'Юрист';
+
+  // Разграничение интерфейса по роли:
+  // Юрист видит ссылку «Мой профиль» вместо раздела «Юристы»
+  // (юрист не должен видеть список коллег и их аккаунтов)
+  if (userRole === 'lawyer') {
+    el('navMyProfile').style.display = 'flex'; // Показываем «Мой профиль»
+    el('navLawyers').style.display   = 'none'; // Скрываем раздел «Юристы»
+  }
+
+  loadSideBadge(); // Загружаем счётчик новых обращений в сайдбар
+
+  // Открываем дашборд как стартовый экран
+  goSec('dashboard', el('[data-sec="dashboard"]'));
+}
+
+/**
+ * logout() — выход из системы.
+ * Удаляет все данные сессии из localStorage и перезагружает страницу.
+ */
+function logout() {
+  // Удаляем все ключи сессии
+  ['adm_tok', 'adm_name', 'adm_role', 'adm_id'].forEach(k => localStorage.removeItem(k));
+  token = null;
+  location.reload(); // Перезагрузка показывает форму входа
+}
+
+/* ════════════════════════════════════════════════════════════
+   API — вспомогательные функции для HTTP-запросов
+════════════════════════════════════════════════════════════ */
+
+/**
+ * H(extra) — создаёт объект заголовков для API-запросов.
+ * Всегда включает Content-Type и Authorization с токеном.
+ * @param {Object} extra — дополнительные заголовки (необязательно)
+ * @returns {Object} — объект заголовков для fetch
+ */
+function H(extra = {}) {
+  return {
+    'Content-Type':  'application/json',
+    'Authorization': 'Bearer ' + token, // JWT-токен для аутентификации на сервере
+    ...extra                             // Spread: добавляем любые дополнительные заголовки
+  };
+}
+
+/**
+ * api(url, opts) — универсальная обёртка для JSON API-запросов.
+ * Автоматически обрабатывает истечение сессии (статус 401).
+ *
+ * @param {string} url  — URL эндпоинта, например '/api/admin/requests'
+ * @param {Object} opts — опции fetch (method, body и т.д.)
+ * @returns {Response}  — объект ответа fetch (нужно await r.json())
+ */
+async function api(url, opts = {}) {
+  const r = await fetch(url, {
+    ...opts,
+    headers: H(opts.headers || {}) // Всегда добавляем авторизацию
+  });
+
+  // Если сервер вернул 401 Unauthorized — токен истёк или недействителен.
+  // Выходим из системы и перенаправляем на страницу входа
+  if (r.status === 401) {
+    logout();
+    throw new Error('Сессия истекла');
+  }
+
+  return r;
+}
+
+/**
+ * apiForm(url, formData) — отправляет multipart/form-data запрос.
+ * Используется для загрузки файлов (документов и фото юристов).
+ * Отличие от api(): НЕ устанавливает Content-Type — браузер
+ * сам добавит правильный boundary для multipart.
+ *
+ * @param {string}   url      — URL эндпоинта загрузки
+ * @param {FormData} formData — объект FormData с файлом и полями
+ * @returns {Response}
+ */
+async function apiForm(url, formData) {
+  const r = await fetch(url, {
+    method:  'POST',
+    headers: { 'Authorization': 'Bearer ' + token }, // Только токен, без Content-Type!
+    body:    formData
+  });
+
+  if (r.status === 401) { logout(); throw new Error('Сессия истекла'); }
+
+  return r;
+}
+
+/* ════════════════════════════════════════════════════════════
+   НАВИГАЦИЯ МЕЖДУ РАЗДЕЛАМИ
+════════════════════════════════════════════════════════════ */
+
+/**
+ * goSec(sec, el_) — переход в раздел панели управления.
+ * Обновляет заголовок, подсвечивает пункт меню,
+ * предзагружает справочники и рендерит нужный раздел.
+ *
+ * @param {string}      sec — название раздела: 'dashboard', 'requests', 'cases' и т.д.
+ * @param {HTMLElement} el_ — кликнутый пункт меню (для подсветки .active)
+ */
+async function goSec(sec, el_) {
+  curSec    = sec;   // Запоминаем текущий раздел
+  curFilter = 'all'; // Сбрасываем фильтр при смене раздела
+  curPage   = 1;     // Возвращаемся на первую страницу
+
+  // Убираем .active со всех пунктов меню и ставим на выбранный
+  document.querySelectorAll('.sb-item').forEach(i => i.classList.remove('active'));
+  if (el_) el_.classList.add('active');
+
+  // Обновляем заголовок страницы в topbar
+  const titles = {
+    dashboard: 'Дашборд',
+    requests:  'Обращения граждан',
+    cases:     'Дела',
+    clients:   'Клиенты',
+    lawyers:   'Юристы',
+
+    acts:      'Нормативные акты',
+    myprofile: 'Мой профиль'
+  };
+  el('secTitle').textContent = titles[sec] || sec;
+
+  // Предзагружаем справочники параллельно (Promise.all — одновременно, не последовательно).
+  // Это нужно для выпадающих списков в формах (юристы, акты)
+  await Promise.all([loadLawyers(), loadActs()]);
+
+  // Рендерим нужный раздел
+  if      (sec === 'dashboard') renderDashboard();
+  else if (sec === 'requests')  renderRequests();
+  else if (sec === 'cases')     renderCases();
+  else if (sec === 'clients')   renderClients();
+  else if (sec === 'lawyers')   renderLawyers();
+
+  else if (sec === 'acts')      renderActs();
+  else if (sec === 'myprofile') renderMyProfile();
+}
+
+/* ════════════════════════════════════════════════════════════
+   ДАШБОРД — главный экран со статистикой
+════════════════════════════════════════════════════════════ */
+
+/**
+ * renderDashboard() — загружает и отображает статистику.
+ * Показывает карточки с цифрами и таблицу последних обращений.
+ */
+async function renderDashboard() {
+  const r = await api('/api/admin/stats');
+  const d = await r.json();
+
+  el('mainContent').innerHTML = `
+    <div class="stats-row">
+      <div class="sc s0"><span class="sc-num">${d.requests.total}</span><div class="sc-lbl">Всего обращений</div><div class="sc-icon"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/></svg></div></div>
+      <div class="sc s1"><span class="sc-num">${d.requests.new}</span><div class="sc-lbl">Новые</div></div>
+      <div class="sc s2"><span class="sc-num">${d.requests.in_progress}</span><div class="sc-lbl">В работе</div></div>
+      <div class="sc s3"><span class="sc-num">${d.requests.closed}</span><div class="sc-lbl">Завершено</div></div>
+      <div class="sc s4"><span class="sc-num">${d.requests.today}</span><div class="sc-lbl">Сегодня</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:22px">
+      <div class="sc s2"><span class="sc-num">${d.cases.active}</span><div class="sc-lbl">Дел в работе</div></div>
+      <div class="sc s0"><span class="sc-num">${d.clients.total}</span><div class="sc-lbl">Клиентов</div></div>
+      <div class="sc s4"><span class="sc-num">${d.lawyers.total}</span><div class="sc-lbl">Юристов</div></div>
+    </div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>№</th><th>Клиент</th><th>Тема</th><th>Статус</th><th>Дата</th><th></th></tr></thead>
+      <tbody>${(d.recent_requests || []).map(r => `<tr>
+        <td><span class="rnum">#${r.number}</span></td>
+        <td><div class="rname">${esc(r.client_name)}</div><div class="rsub">${esc(r.client_phone)}</div></td>
+        <td><span style="font-size:.82rem;color:var(--muted)">${esc(r.tema || '—')}</span></td>
+        <td>${badge(r.status)}</td>
+        <td class="rdate">${fmt(r.created_at)}</td>
+        <td><button class="ab" onclick="openRequest('${r.id}')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> Открыть</button></td>
+      </tr>`).join('')}
+      </tbody>
+    </table></div>`;
+
+  // Обновляем значок счётчика новых обращений в сайдбаре
+  if (d.requests.new > 0) el('badgeNew').textContent = d.requests.new;
+  else el('badgeNew').textContent = '';
+}
+
+/* ════════════════════════════════════════════════════════════
+   ОБРАЩЕНИЯ — список, просмотр, редактирование
+════════════════════════════════════════════════════════════ */
+
+/**
+ * renderRequests() — загружает и отображает список обращений.
+ * Поддерживает фильтрацию по статусу и текстовый поиск.
+ * Юрист видит только свои обращения (фильтрация на сервере).
+ */
+async function renderRequests() {
+  // Формируем параметры запроса: статус и поисковый запрос
+  const params = new URLSearchParams({ status: curFilter });
+  const s = el('tbSearch');
+  if (s?.value) params.set('search', s.value);
+
+  const r = await api(`/api/admin/requests?${params}`);
+  const d = await r.json();
+
+  allData = d.requests;        // Сохраняем полный список для пагинации
+  const pg = paginate(allData); // Берём срез для текущей страницы
+
+  el('mainContent').innerHTML = `
+    <div class="toolbar">
+      <input class="tb-search" id="tbSearch" placeholder="Поиск по имени, теме, ID..." oninput="debounceFilter()">
+      <div class="tb-filter">
+        ${['all','new','in_progress','closed'].map((f, i) =>
+          `<button class="fb ${curFilter === f ? 'active' : ''}" onclick="setF('${f}',this)">${['Все','Новые','В работе','Завершено'][i]}</button>`
+        ).join('')}
+      </div>
+    </div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>№</th><th>Клиент</th><th>Тема</th><th>Описание</th><th>Юрист</th><th>Статус</th><th>Дата</th><th></th></tr></thead>
+      <tbody>${pg.length ? pg.map(r => `<tr>
+        <td><span class="rnum">#${r.number}</span></td>
+        <td><div class="rname">${esc(r.client_name)}</div><div class="rsub">${esc(r.client_phone)}</div></td>
+        <td><span style="font-size:.82rem">${esc(r.tema || '—')}</span></td>
+        <td><div class="rtext">${esc(r.description)}</div></td>
+        <td class="rsub">${esc(r.lawyer_name || '—')}</td>
+        <td>${badge(r.status)}</td>
+        <td class="rdate">${fmt(r.created_at)}</td>
+        <td><button class="ab" onclick="openRequest('${r.id}')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> Открыть</button></td>
+      </tr>`).join('') : `<tr><td colspan="8">${emptyState('Обращений не найдено')}</td></tr>`}
+      </tbody>
+    </table></div>
+    <div class="pager" id="pager"></div>`;
+
+  renderPager(); // Рисуем кнопки пагинации
+}
+
+/**
+ * openRequest(id) — открывает боковую панель (drawer) с деталями обращения.
+ * Загружает полные данные: информацию о клиенте, связанное дело, назначенного юриста.
+ * Содержит 2–3 вкладки: «Данные клиента», «Ответ и статус», «Дело».
+ * @param {string} id — ID обращения (REQ-XXXXXXXX)
+ */
+async function openRequest(id) {
+  const r = await api(`/api/admin/requests/${id}`);
+  const d = await r.json();
+
+  el('drTitle').textContent = `Обращение #${d.number}`;
+  el('drBadge').innerHTML   = badge(d.status);
+
+  // Формируем список опций юристов для выпадающего меню назначения
+  const lawOpts = lawyers.map(l =>
+    `<option value="${l.id}" ${l.id === d.lawyer_id ? 'selected' : ''}>${esc(l.fio)}</option>`
+  ).join('');
+
+  el('drBody').innerHTML = `
+    <div class="dr-tabs">
+      <div class="dr-tab active" onclick="drTab(0,this)">Данные клиента</div>
+      <div class="dr-tab" onclick="drTab(1,this)">Ответ и статус</div>
+      ${d.case ? '<div class="dr-tab" onclick="drTab(2,this)">Дело</div>' : ''}
+    </div>
+
+    <!-- Вкладка 1: данные клиента (только чтение) -->
+    <div class="dr-panel active" id="drP0">
+      <div class="ir2">
+        <div class="ir"><label>ФИО</label><p>${esc(d.client_name)}</p></div>
+        <div class="ir"><label>ID обращения</label><p style="font-family:monospace;font-size:.78rem;color:var(--muted)">${d.id}</p></div>
+      </div>
+      <div class="ir2">
+        <div class="ir"><label>Телефон</label><p>${esc(d.client_phone)}</p></div>
+        <div class="ir"><label>Email</label><p>${esc(d.client_email || '—')}</p></div>
+      </div>
+      <div class="ir"><label>Адрес</label><p>${esc(d.client_address || '—')}</p></div>
+      <div class="ir2">
+        <div class="ir"><label>Тема</label><p>${esc(d.tema || '—')}</p></div>
+        <div class="ir"><label>Дата подачи</label><p>${fmtFull(d.created_at)}</p></div>
+      </div>
+      <div class="sep"></div>
+      <div class="ir"><label>Описание проблемы</label><p style="line-height:1.8;white-space:pre-wrap">${esc(d.description)}</p></div>
+      <div class="sep"></div>
+      ${userRole === 'admin'
+        ? `<button class="ab red" style="width:100%;padding:11px;justify-content:center" onclick="delRequest('${d.id}')">
+             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3,6 5,6 21,6"/><path d="M19,6l-1,14a2,2,0,0,1-2,2H8a2,2,0,0,1-2-2L5,6"/></svg>
+             Удалить обращение
+           </button>`
+        : '' /* Юрист не может удалять обращения */}
+    </div>
+
+    <!-- Вкладка 2: управление (доступно юристу и администратору) -->
+    <div class="dr-panel" id="drP1">
+      <span class="dlbl">Назначить юриста</span>
+      <select class="di" id="drLawyer"><option value="">— Не назначен —</option>${lawOpts}</select>
+      <span class="dlbl">Статус</span>
+      <select class="di" id="drStatus">
+        <option value="new"         ${d.status === 'new'         ? 'selected' : ''}>Новое</option>
+        <option value="in_progress" ${d.status === 'in_progress' ? 'selected' : ''}>В работе</option>
+        <option value="closed"      ${d.status === 'closed'      ? 'selected' : ''}>Завершено</option>
+      </select>
+      <span class="dlbl">Ответ / Консультация</span>
+      <textarea class="di" id="drResp" style="min-height:140px">${esc(d.response || '')}</textarea>
+      <button class="save-btn" id="saveBtn" onclick="saveRequest('${d.id}')"><span>Сохранить изменения</span></button>
+      <div class="sep"></div>
+      ${!d.case
+        ? `<button class="btn-add" style="width:100%;justify-content:center" onclick="createCaseFrom('${d.id}','${d.lawyer_id || ''}')">
+             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+             Создать дело
+           </button>`
+        : '<p style="text-align:center;font-size:.82rem;color:var(--muted)">По обращению уже создано дело</p>'}
+    </div>
+
+    <!-- Вкладка 3: краткая информация о деле (если оно создано) -->
+    ${d.case ? `<div class="dr-panel" id="drP2">
+      <div class="ir2">
+        <div class="ir"><label>ID дела</label><p style="font-family:monospace;font-size:.78rem">${d.case.id}</p></div>
+        <div class="ir"><label>Статус дела</label>${badge(d.case.status)}</div>
+      </div>
+      <div class="ir"><label>Открыто</label><p>${fmt(d.case.date_start)}</p></div>
+      <div class="ir"><label>Результат</label><p>${esc(d.case.result || '—')}</p></div>
+      <button class="ab" style="width:100%;padding:11px;justify-content:center;margin-top:8px" onclick="goSec('cases',null)">Перейти в раздел Дела</button>
+    </div>` : ''}`;
+
+  openDrawer(); // Открываем боковую панель
+}
+
+/**
+ * saveRequest(id) — сохраняет изменения обращения (статус, ответ, юрист).
+ * @param {string} id — ID обращения
+ */
+async function saveRequest(id) {
+  const btn = el('saveBtn');
+  btn.disabled = true;
+  btn.querySelector('span').textContent = 'Сохраняем...';
+
+  try {
+    const r = await api(`/api/admin/requests/${id}`, {
+      method: 'PATCH',
+      body:   JSON.stringify({
+        status:    v('drStatus'),
+        response:  v('drResp'),
+        lawyer_id: v('drLawyer') || null // null если не выбран юрист
+      })
+    });
+    if (!r.ok) throw new Error((await r.json()).error);
+
+    toast('Сохранено', 'ok');
+    el('drBadge').innerHTML = badge(v('drStatus')); // Обновляем бейдж статуса
+    renderRequests();  // Обновляем таблицу
+    loadSideBadge();   // Обновляем счётчик в сайдбаре
+  } catch(e) {
+    toast(e.message, 'er');
+  } finally {
+    btn.disabled = false;
+    btn.querySelector('span').textContent = 'Сохранить изменения';
+  }
+}
+
+/**
+ * delRequest(id) — удаляет обращение (только для администратора).
+ * Показывает подтверждение перед удалением.
+ * @param {string} id — ID обращения
+ */
+async function delRequest(id) {
+  if (!confirm('Удалить обращение?')) return;
+  const r = await api(`/api/admin/requests/${id}`, { method: 'DELETE' });
+  if (r.ok) {
+    closeDrawer();
+    toast('Удалено', 'ok');
+    renderRequests();
+    loadSideBadge();
+  } else {
+    toast((await r.json()).error, 'er');
+  }
+}
+
+/**
+ * createCaseFrom(reqId, lawyerId) — создаёт дело прямо из карточки обращения.
+ * После создания перезагружает drawer с обновлёнными данными.
+ * @param {string} reqId    — ID обращения
+ * @param {string} lawyerId — ID назначенного юриста (может быть пустым)
+ */
+async function createCaseFrom(reqId, lawyerId) {
+  const r = await api('/api/admin/cases', {
+    method: 'POST',
+    body:   JSON.stringify({ request_id: reqId, lawyer_id: lawyerId || null })
+  });
+  if (r.ok) {
+    toast('Дело создано', 'ok');
+    closeDrawer();
+    openRequest(reqId); // Переоткрываем drawer — теперь будет вкладка «Дело»
+  } else {
+    toast((await r.json()).error, 'er');
+  }
+}
+
+/* ═══ CASES ══════════════════════════════════════════════ */
+async function renderCases() {
+  const r = await api('/api/admin/cases'); const d = await r.json();
+  allData = d.cases; const pg = paginate(allData);
+  const isAdmin = userRole === 'admin';
+  el('mainContent').innerHTML = `
+    <div class="toolbar">
+      <input class="tb-search" id="tbSearch" placeholder="Поиск...">
+      ${isAdmin?`<button class="btn-add" onclick="openAddCase()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Новое дело</button>`:''}
+    </div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>ID</th><th>Клиент / Тема</th><th>Юрист</th><th>Открыто</th><th>Статус</th><th>Доки</th><th></th></tr></thead>
+      <tbody>${pg.length?pg.map(c=>`<tr>
+        <td><span class="rnum" style="font-size:.82rem">${c.id}</span></td>
+        <td><div class="rname">${esc(c.client_name||'—')}</div><div class="rsub">${esc(c.tema||'—')}</div></td>
+        <td class="rsub">${esc(c.lawyer_name||'—')}</td>
+        <td class="rdate">${fmt(c.date_start)}</td>
+        <td>${badge(c.status)}</td>
+        <td></td>
+        <td><span style="font-size:.86rem">${c.documents?c.documents.length:0}</span></td>
+        <td><button class="ab" onclick="openCase('${c.id}')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> Открыть</button></td>
+      </tr>`).join(''):`<tr><td colspan="8">${emptyState('Дел нет')}</td></tr>`}
+      </tbody>
+    </table></div>
+    <div class="pager" id="pager"></div>`;
+  renderPager();
+}
+
+async function openCase(id) {
+  const r = await api('/api/admin/cases'); const d = await r.json();
+  const c = d.cases.find(x=>x.id===id); if (!c) return;
+  const lawOpts = lawyers.map(l=>`<option value="${l.id}" ${l.id===c.lawyer_id?'selected':''}>${esc(l.fio)}</option>`).join('');
+  const actOpts = acts.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('');
+
+  el('drTitle').textContent = `Дело ${id}`;
+  el('drBadge').innerHTML   = badge(c.status);
+  el('drBody').innerHTML = `
+    <div class="dr-tabs">
+      <div class="dr-tab active" onclick="drTab(0,this)">Основное</div>
+      <div class="dr-tab" onclick="drTab(1,this)">Документы (${c.documents.length})</div>
+
+      <div class="dr-tab" onclick="drTab(3,this)">Норм. акты</div>
+    </div>
+
+    <!-- Основное -->
+    <div class="dr-panel active" id="drP0">
+      <div class="ir2">
+        <div class="ir"><label>Клиент</label><p>${esc(c.client_name||'—')}</p></div>
+        <div class="ir"><label>Тема</label><p>${esc(c.tema||'—')}</p></div>
+      </div>
+      <span class="dlbl">Юрист</span>
+      <select class="di" id="cLaw"><option value="">— Не назначен —</option>${lawOpts}</select>
+      <span class="dlbl">Дата начала</span>
+      <input class="di" type="date" id="cDate" value="${c.date_start?c.date_start.slice(0,10):''}">
+      <span class="dlbl">Статус</span>
+      <select class="di" id="cStatus">
+        <option value="active" ${c.status==='active'?'selected':''}>Активное</option>
+        <option value="closed" ${c.status==='closed'?'selected':''}>Закрыто</option>
+      </select>
+      <span class="dlbl">Результат</span>
+      <textarea class="di" id="cResult">${esc(c.result||'')}</textarea>
+      <button class="save-btn" onclick="saveCase('${id}')"><span>Сохранить</span></button>
+      <div class="sep"></div>
+      ${userRole==='admin'?`<button class="ab red" style="width:100%;padding:11px;justify-content:center" onclick="delCase('${id}')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3,6 5,6 21,6"/><path d="M19,6l-1,14a2,2,0,0,1-2,2H8a2,2,0,0,1-2-2L5,6"/></svg> Удалить дело</button>`:''}
+    </div>
+
+    <!-- Документы -->
+    <div class="dr-panel" id="drP1">
+      <div style="margin-bottom:14px">
+        <div class="upload-zone" onclick="el('fileInp').click()">
+          <input type="file" id="fileInp" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" onchange="uploadDoc('${id}',this)">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17,8 12,3 7,8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <p><strong>Нажмите для загрузки</strong> файла</p>
+          <p style="font-size:.74rem;margin-top:4px">PDF, Word, Excel, изображения · до 20 МБ</p>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:10px">
+          <input class="di" id="docName" placeholder="Название документа" style="margin:0;flex:1">
+          <select class="di" id="docType" style="margin:0;width:150px">
+            <option>Договор</option><option>Претензия</option><option>Исковое заявление</option>
+            <option>Жалоба</option><option>Решение суда</option><option>Справка</option><option>Иное</option>
+          </select>
+        </div>
+      </div>
+      <table class="mt">
+        <thead><tr><th>Название</th><th>Тип</th><th>Файл</th><th>Дата</th><th></th></tr></thead>
+        <tbody id="docsBody">${renderDocRows(c.documents)}</tbody>
+      </table>
+    </div>
+
+    <div class="dr-panel" id="drP2">
+      <table class="mt">
+        <thead><tr><th>Услуга</th><th>Количество</th><th>Цена</th><th>Итого</th></tr></thead>
+        <tbody>${c.services.length ? c.services.map(cs => {
+          const service = cs.service || {};
+          const quantity = Number(cs.quantity || 0);
+          const price = Number(service.price || 0);
+          return `<tr>
+            <td>${esc(service.name || '—')}</td>
+            <td>${quantity}</td>
+            <td>${price.toLocaleString('ru-RU')} ₽</td>
+            <td>${(quantity * price).toLocaleString('ru-RU')} ₽</td>
+          </tr>`;
+        }).join('') : `<tr><td colspan="4" style="text-align:center;padding:20px;color:var(--muted)">Услуги не добавлены</td></tr>`}</tbody>
+      </table>
+      ${c.services.length ? `
+      <div class="total-bar" style="display:flex;justify-content:space-between;align-items:center;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)">
+        <span>Предварительная общая оценка</span>
+        <strong>${c.services.reduce((sum, cs) => sum + Number(cs.quantity || 0) * Number((cs.service || {}).price || 0), 0).toLocaleString('ru-RU')} ₽</strong>
+      </div>` : ''}
+    </div>
+
+    <!-- Норм. акты -->
+    <div class="dr-panel" id="drP3">
+      <div style="display:flex;gap:10px;margin-bottom:14px">
+        <select class="di" id="actSel" style="margin:0;flex:1"><option value="">Выберите акт...</option>${actOpts}</select>
+        <button class="btn-add" onclick="addAct('${id}')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
+      </div>
+      <table class="mt">
+        <thead><tr><th>Акт</th><th>Примечание</th><th></th></tr></thead>
+        <tbody>${c.acts.length?c.acts.map(a=>`<tr>
+          <td>${esc(a.act?a.act.name:'—')}</td>
+          <td style="font-size:.78rem;color:var(--muted)">${esc(a.note||'—')}</td>
+          <td><button class="ab red" onclick="delAct('${id}','${a.act_id}')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></td>
+        </tr>`).join(''):`<tr><td colspan="3" style="text-align:center;padding:20px;color:var(--muted)">Акты не добавлены</td></tr>`}
+        </tbody>
+      </table>
+    </div>`;
+  openDrawer();
+}
+
+function renderDocRows(docs) {
+  if (!docs.length) return `<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--muted)">Документов нет</td></tr>`;
+  return docs.map(d=>`<tr>
+    <td>${esc(d.name)}</td>
+    <td><span class="badge b-new" style="font-size:.64rem">${esc(d.type)}</span></td>
+    <td>${d.filename?`<a href="/uploads/${d.filename}" target="_blank" style="color:var(--gold);font-size:.78rem;display:inline-flex;align-items:center;gap:4px"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7,10 12,15 17,10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>${esc(d.originalname||d.filename)}</a>`:'<span style="color:var(--muted);font-size:.78rem">Без файла</span>'}</td>
+    <td class="rdate">${fmt(d.date_created)}</td>
+    <td><button class="ab red" onclick="delDoc('${d.id}','${d.case_id}')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></td>
+  </tr>`).join('');
+}
+
+async function uploadDoc(caseId, input) {
+  const file = input.files[0]; if (!file) return;
+  const name = v('docName') || file.name.replace(/\.[^.]+$/,'');
+  const type = v('docType') || 'Документ';
+  const fd   = new FormData();
+  fd.append('file', file); fd.append('case_id', caseId);
+  fd.append('name', name); fd.append('type', type);
+  toast('Загружаем файл...','');
+  const r = await apiForm('/api/admin/documents', fd);
+  if (r.ok) { toast('Документ загружен','ok'); input.value=''; el('docName').value=''; openCase(caseId); }
+  else { const d = await r.json(); toast(d.error||'Ошибка загрузки','er'); }
+}
+
+async function delDoc(docId, caseId) {
+  if (!confirm('Удалить документ?')) return;
+  const r = await api(`/api/admin/documents/${docId}`, {method:'DELETE'});
+  if (r.ok) { toast('Удалено','ok'); openCase(caseId); }
+  else toast((await r.json()).error,'er');
+}
+
+async function saveCase(id) {
+  const r = await api(`/api/admin/cases/${id}`, {method:'PATCH', body:JSON.stringify({lawyer_id:v('cLaw')||null, status:v('cStatus'), result:v('cResult'), date_start:v('cDate')?new Date(v('cDate')).toISOString():undefined})});
+  if (r.ok) { toast('Дело сохранено','ok'); renderCases(); }
+  else toast((await r.json()).error,'er');
+}
+
+async function delCase(id) {
+  if (!confirm('Удалить дело?')) return;
+  const r = await api(`/api/admin/cases/${id}`, {method:'DELETE'});
+  if (r.ok) { closeDrawer(); toast('Удалено','ok'); renderCases(); }
+  else toast((await r.json()).error,'er');
+}
+
+
+
+async function addAct(caseId) {
+  const aid = v('actSel');
+  if (!aid) return toast('Выберите акт','er');
+  const r = await api('/api/admin/case-acts', {method:'POST', body:JSON.stringify({case_id:caseId, act_id:aid})});
+  if (r.ok) { toast('Акт добавлен','ok'); openCase(caseId); }
+  else toast((await r.json()).error,'er');
+}
+async function delAct(caseId, aid) {
+  const r = await api('/api/admin/case-acts', {method:'DELETE', body:JSON.stringify({case_id:caseId, act_id:aid})});
+  if (r.ok) { toast('Удалено','ok'); openCase(caseId); }
+  else toast((await r.json()).error,'er');
+}
+
+async function openAddCase() {
+  const r2 = await api('/api/admin/requests'); const d2 = await r2.json();
+  const newReqs = d2.requests.filter(r=>r.status!=='closed');
+  const lawOpts = lawyers.map(l=>`<option value="${l.id}">${esc(l.fio)}</option>`).join('');
+  const reqOpts = newReqs.map(r=>`<option value="${r.id}">#${r.number} — ${esc(r.client_name)}</option>`).join('');
+  openMod('Новое дело',`
+    <span class="mlbl">Обращение *</span>
+    <select class="mi" id="nReq"><option value="">— Выберите обращение —</option>${reqOpts}</select>
+    <span class="mlbl">Юрист</span>
+    <select class="mi" id="nLaw"><option value="">— Не назначен —</option>${lawOpts}</select>
+    <span class="mlbl">Дата начала</span>
+    <input class="mi" type="date" id="nDate" value="${new Date().toISOString().slice(0,10)}">
+    <div class="merr" id="merr"></div>
+    <button class="msub" onclick="submitAddCase()"><span>Создать дело</span></button>`);
+}
+async function submitAddCase() {
+  const req=v('nReq'); if(!req) return el('merr').textContent='Выберите обращение';
+  const r = await api('/api/admin/cases',{method:'POST',body:JSON.stringify({request_id:req,lawyer_id:v('nLaw')||null,date_start:v('nDate')?new Date(v('nDate')).toISOString():undefined})});
+  if (r.ok) { closeMod(); toast('Дело создано','ok'); renderCases(); }
+  else { const d=await r.json(); el('merr').textContent=d.error; }
+}
+
+/* ═══ CLIENTS ════════════════════════════════════════════ */
+async function renderClients() {
+  const r=await api('/api/admin/clients'); const d=await r.json();
+  allData=d.clients; const pg=paginate(allData);
+  el('mainContent').innerHTML=`
+    <div class="toolbar"><input class="tb-search" id="tbSearch" placeholder="Поиск клиентов..."></div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>ID</th><th>ФИО</th><th>Контакты</th><th>Адрес</th><th>Обращений</th><th>Дата</th><th></th></tr></thead>
+      <tbody>${pg.length?pg.map(c=>`<tr>
+        <td><span class="rnum" style="font-size:.78rem">${c.id}</span></td>
+        <td><div class="rname">${esc(c.fio)}</div></td>
+        <td><div class="rsub">${esc(c.phone)}</div><div class="rsub">${esc(c.email||'—')}</div></td>
+        <td class="rsub" style="max-width:160px">${esc(c.address||'—')}</td>
+        <td><strong>${c.requests_count}</strong></td>
+        <td class="rdate">${fmt(c.created_at)}</td>
+        <td><button class="ab" onclick="openClient('${c.id}')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> Открыть</button></td>
+      </tr>`).join(''):`<tr><td colspan="7">${emptyState('Клиентов нет')}</td></tr>`}
+      </tbody>
+    </table></div><div class="pager" id="pager"></div>`;
+  renderPager();
+}
+
+async function openClient(id) {
+  const r=await api(`/api/admin/clients/${id}`); const d=await r.json();
+  el('drTitle').textContent=d.fio; el('drBadge').innerHTML='';
+  el('drBody').innerHTML=`
+    <div class="dr-tabs">
+      <div class="dr-tab active" onclick="drTab(0,this)">Профиль</div>
+      <div class="dr-tab" onclick="drTab(1,this)">Обращения (${d.requests.length})</div>
+    </div>
+    <div class="dr-panel active" id="drP0">
+      <span class="dlbl">ФИО</span><input class="di" id="cFio" value="${esc(d.fio)}">
+      <span class="dlbl">Телефон</span><input class="di" id="cPhone" value="${esc(d.phone)}">
+      <span class="dlbl">Email</span><input class="di" id="cEmail" value="${esc(d.email||'')}">
+      <span class="dlbl">Адрес</span><input class="di" id="cAddr" value="${esc(d.address||'')}">
+      <button class="save-btn" onclick="saveClient('${id}')"><span>Сохранить</span></button>
+    </div>
+    <div class="dr-panel" id="drP1">
+      <table class="mt"><thead><tr><th>№</th><th>Тема</th><th>Статус</th><th>Дата</th><th></th></tr></thead>
+      <tbody>${d.requests.length?d.requests.map(r=>`<tr>
+        <td>#${r.number}</td><td>${esc(r.tema||'—')}</td><td>${badge(r.status)}</td>
+        <td class="rdate">${fmt(r.created_at)}</td>
+        <td><button class="ab" onclick="closeDrawer();setTimeout(()=>openRequest('${r.id}'),200)">→</button></td>
+      </tr>`).join(''):`<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--muted)">Обращений нет</td></tr>`}
+      </tbody></table>
+    </div>`;
+  openDrawer();
+}
+async function saveClient(id) {
+  const r=await api(`/api/admin/clients/${id}`,{method:'PATCH',body:JSON.stringify({fio:v('cFio'),phone:v('cPhone'),email:v('cEmail'),address:v('cAddr')})});
+  if(r.ok) toast('Сохранено','ok'); else toast((await r.json()).error,'er');
+}
+
+/* ═══ LAWYERS ════════════════════════════════════════════ */
+async function renderLawyers() {
+  await loadLawyers();
+  el('mainContent').innerHTML=`
+    <div class="toolbar">
+      <input class="tb-search" id="tbSearch" placeholder="Поиск юристов...">
+      <button class="btn-add" onclick="openAddLawyer()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Добавить юриста</button>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px">
+      ${lawyers.length?lawyers.map(l=>`
+        <div class="lawyer-card">
+          <div class="lawyer-card-top">
+            <div class="lawyer-photo">
+              ${l.photo?`<img src="/uploads/${l.photo}" alt="">`:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="1.2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`}
+            </div>
+            <div style="flex:1">
+              <div class="rname">${esc(l.fio)}</div>
+              <div class="rsub">${esc(l.specialization||'—')}</div>
+              <div class="rsub" style="margin-top:4px">
+                <span class="win-rate">${l.won_cases||0} / ${l.total_cases||0} дел</span>
+                &nbsp;·&nbsp; стаж ${l.experience_years||0} лет
+              </div>
+            </div>
+          </div>
+          <div style="font-size:.82rem;color:var(--muted);line-height:1.6;margin-bottom:14px">
+            ${esc((l.bio||'').substring(0,120))}${(l.bio||'').length>120?'...':''}
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;font-size:.78rem;color:var(--muted);margin-bottom:14px">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 8.8a19.79 19.79 0 01-3.07-8.64A2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 7.91a16 16 0 006.29 6.29l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92z"/></svg>
+            ${esc(l.phone||'—')} &nbsp;
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            ${esc(l.email||'—')}
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="ab" style="flex:1;justify-content:center" onclick="openLawyer('${l.id}')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> Редактировать</button>
+            <button class="ab red" onclick="delLawyer('${l.id}')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3,6 5,6 21,6"/><path d="M19,6l-1,14a2,2,0,0,1-2,2H8a2,2,0,0,1-2-2L5,6"/></svg></button>
+          </div>
+        </div>`).join(''):'<p style="color:var(--muted);padding:40px">Юристов нет</p>'}
+    </div>`;
+}
+
+function openAddLawyer() {
+  openMod('Новый юрист',`
+    <div class="mi-row">
+      <div><span class="mlbl">ФИО *</span><input class="mi" id="lFio" placeholder="Иванов Иван Иванович"></div>
+      <div><span class="mlbl">Специализация</span><input class="mi" id="lSpec" placeholder="Гражданское право"></div>
+    </div>
+    <div class="mi-row">
+      <div><span class="mlbl">Телефон</span><input class="mi" id="lPhone" placeholder="+7 (495) 000-00-00"></div>
+      <div><span class="mlbl">Email</span><input class="mi" id="lEmail" placeholder="lawyer@legalaid.ru"></div>
+    </div>
+    <div class="mi-row">
+      <div><span class="mlbl">Логин *</span><input class="mi" id="lLogin" placeholder="ivanov_law"></div>
+      <div><span class="mlbl">Пароль *</span><input class="mi" id="lPass" type="password" placeholder="минимум 6 символов"></div>
+    </div>
+    <div class="mi-row">
+      <div><span class="mlbl">Стаж (лет)</span><input class="mi" id="lExp" type="number" min="0" placeholder="10"></div>
+      <div><span class="mlbl">Выигранных дел</span><input class="mi" id="lWon" type="number" min="0" placeholder="0"></div>
+    </div>
+    <span class="mlbl">Образование</span>
+    <input class="mi" id="lEdu" placeholder="МГУ, юридический факультет, 2010 г.">
+    <span class="mlbl">Краткое описание (bio)</span>
+    <textarea class="mi" id="lBio" placeholder="Специализируется на..."></textarea>
+    <div class="merr" id="merr"></div>
+    <button class="msub" onclick="submitAddLawyer()"><span>Создать юриста и аккаунт</span></button>`);
+}
+
+async function submitAddLawyer() {
+  const fio=v('lFio'), login=v('lLogin'), pass=v('lPass');
+  if (!fio)   return el('merr').textContent='Введите ФИО';
+  if (!login) return el('merr').textContent='Введите логин';
+  if (!pass || pass.length<6) return el('merr').textContent='Пароль минимум 6 символов';
+  const r=await api('/api/admin/lawyers',{method:'POST',body:JSON.stringify({fio,specialization:v('lSpec'),phone:v('lPhone'),email:v('lEmail'),login,password:pass,experience_years:v('lExp'),won_cases:v('lWon'),education:v('lEdu'),bio:v('lBio')})});
+  if (r.ok) { closeMod(); toast('Юрист создан','ok'); await loadLawyers(); renderLawyers(); }
+  else { const d=await r.json(); el('merr').textContent=d.error; }
+}
+
+async function openLawyer(id) {
+  const r=await api(`/api/admin/lawyers/${id}`); const l=await r.json();
+  el('drTitle').textContent=l.fio; el('drBadge').innerHTML='';
+  el('drBody').innerHTML=`
+    <div class="dr-tabs">
+      <div class="dr-tab active" onclick="drTab(0,this)">Профиль</div>
+      <div class="dr-tab" onclick="drTab(1,this)">Практика</div>
+      <div class="dr-tab" onclick="drTab(2,this)">Аккаунт</div>
+    </div>
+    <div class="dr-panel active" id="drP0">
+      <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px">
+        <div class="lawyer-photo" style="width:80px;height:80px;cursor:pointer" onclick="el('photoInp').click()">
+          ${l.photo?`<img src="/uploads/${l.photo}" alt="">`:`<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="1.2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`}
+          <div class="lawyer-photo-upload"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17,8 12,3 7,8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
+        </div>
+        <input type="file" id="photoInp" accept=".jpg,.jpeg,.png" style="display:none" onchange="uploadPhoto('${l.id}',this)">
+        <div>
+          <div class="rname">${esc(l.fio)}</div>
+          <div class="rsub">Стаж: ${l.experience_years||0} лет · ${l.won_cases||0}/${l.total_cases||0} дел</div>
+          ${l.photo?`<button class="ab red" style="margin-top:8px;font-size:.72rem;padding:4px 10px" onclick="deletePhoto('${l.id}')"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3,6 5,6 21,6"/><path d="M19,6l-1,14a2,2,0,0,1-2,2H8a2,2,0,0,1-2-2L5,6"/></svg> Удалить фото</button>`:'<div class="rsub" style="margin-top:6px">Нажмите на аватар для загрузки фото</div>'}
+        </div>
+      </div>
+      <span class="dlbl">ФИО</span><input class="di" id="lFio" value="${esc(l.fio)}">
+      <div class="ir2" style="gap:12px">
+        <div><span class="dlbl">Специализация</span><input class="di" id="lSpec" value="${esc(l.specialization||'')}"></div>
+        <div><span class="dlbl">Стаж (лет)</span><input class="di" id="lExp" type="number" value="${l.experience_years||0}"></div>
+      </div>
+      <div class="ir2" style="gap:12px">
+        <div><span class="dlbl">Телефон</span><input class="di" id="lPhone" value="${esc(l.phone||'')}"></div>
+        <div><span class="dlbl">Email</span><input class="di" id="lEmail" value="${esc(l.email||'')}"></div>
+      </div>
+      <span class="dlbl">Bio / О себе</span>
+      <textarea class="di" id="lBio">${esc(l.bio||'')}</textarea>
+      <button class="save-btn" onclick="saveLawyer('${l.id}')"><span>Сохранить профиль</span></button>
+    </div>
+    <div class="dr-panel" id="drP1">
+      <span class="dlbl">Образование</span>
+      <textarea class="di" id="lEdu">${esc(l.education||'')}</textarea>
+      <span class="dlbl">Судебная практика</span>
+      <textarea class="di" id="lCourt">${esc(l.court_practice||'')}</textarea>
+      <span class="dlbl">Рабочая практика</span>
+      <textarea class="di" id="lWork">${esc(l.work_practice||'')}</textarea>
+      <div class="ir2" style="gap:12px">
+        <div><span class="dlbl">Выигранных дел</span><input class="di" id="lWon" type="number" value="${l.won_cases||0}"></div>
+        <div><span class="dlbl">Всего дел</span><input class="di" id="lTotal" type="number" value="${l.total_cases||0}"></div>
+      </div>
+      <button class="save-btn" onclick="saveLawyerPractice('${l.id}')"><span>Сохранить практику</span></button>
+    </div>
+    <div class="dr-panel" id="drP2">
+      <div class="ir"><label>Логин</label><p style="font-family:monospace">${esc(l.login||'—')}</p></div>
+      <div class="ir"><label>Статус</label><p>${l.is_active?'<span class="badge b-active">Активен</span>':'<span class="badge b-closed">Отключён</span>'}</p></div>
+      <div class="sep"></div>
+      <span class="dlbl">Новый пароль</span>
+      <input class="di" type="password" id="lNewPass" placeholder="Введите новый пароль...">
+      <button class="save-btn" onclick="changeLawyerPass('${l.id}')"><span>Сменить пароль</span></button>
+      <div class="sep"></div>
+      <button class="ab" style="width:100%;justify-content:center;padding:11px" onclick="toggleLawyer('${l.id}',${!l.is_active})">
+        ${l.is_active?'Деактивировать аккаунт':'Активировать аккаунт'}
+      </button>
+    </div>`;
+  openDrawer();
+}
+
+async function saveLawyer(id) {
+  const r=await api(`/api/admin/lawyers/${id}`,{method:'PATCH',body:JSON.stringify({fio:v('lFio'),specialization:v('lSpec'),phone:v('lPhone'),email:v('lEmail'),bio:v('lBio'),experience_years:v('lExp')})});
+  if (r.ok) { toast('Профиль сохранён','ok'); await loadLawyers(); }
+  else toast((await r.json()).error,'er');
+}
+async function saveLawyerPractice(id) {
+  const r=await api(`/api/admin/lawyers/${id}`,{method:'PATCH',body:JSON.stringify({education:v('lEdu'),court_practice:v('lCourt'),work_practice:v('lWork'),won_cases:v('lWon'),total_cases:v('lTotal')})});
+  if (r.ok) toast('Практика сохранена','ok'); else toast((await r.json()).error,'er');
+}
+async function changeLawyerPass(id) {
+  const pass=v('lNewPass');
+  if (!pass||pass.length<6) return toast('Пароль минимум 6 символов','er');
+  const r=await api(`/api/admin/lawyers/${id}`,{method:'PATCH',body:JSON.stringify({password:pass})});
+  if (r.ok) { toast('Пароль изменён','ok'); el('lNewPass').value=''; }
+  else toast((await r.json()).error,'er');
+}
+async function toggleLawyer(id, active) {
+  const r=await api(`/api/admin/lawyers/${id}`,{method:'PATCH',body:JSON.stringify({is_active:active})});
+  if (r.ok) { toast(active?'Аккаунт активирован':'Аккаунт деактивирован','ok'); openLawyer(id); await loadLawyers(); }
+  else toast((await r.json()).error,'er');
+}
+async function uploadPhoto(id, input) {
+  const file=input.files[0]; if (!file) return;
+  const fd=new FormData(); fd.append('photo',file);
+  const r=await apiForm(`/api/admin/lawyers/${id}/photo`,fd);
+  if (r.ok) { toast('Фото обновлено','ok'); openLawyer(id); await loadLawyers(); }
+  else toast('Ошибка загрузки','er');
+}
+async function deletePhoto(id) {
+  if (!confirm('Удалить фото? Будет установлена заглушка.')) return;
+  const r = await api(`/api/admin/lawyers/${id}/photo`, {method:'DELETE'});
+  if (r.ok) { toast('Фото удалено','ok'); openLawyer(id); await loadLawyers(); }
+  else toast((await r.json()).error,'er');
+}
+async function deleteMyPhoto(id) {
+  if (!confirm('Удалить фото?')) return;
+  const r = await api(`/api/admin/lawyers/${id}/photo`, {method:'DELETE'});
+  if (r.ok) { toast('Фото удалено','ok'); renderMyProfile(); }
+  else toast((await r.json()).error,'er');
+}
+async function delLawyer(id) {
+  if (!confirm('Удалить юриста и его аккаунт?')) return;
+  const r=await api(`/api/admin/lawyers/${id}`,{method:'DELETE'});
+  if (r.ok) { toast('Юрист удалён','ok'); await loadLawyers(); renderLawyers(); }
+  else toast((await r.json()).error,'er');
+}
+
+/* ═══ MY PROFILE (for lawyers) ══════════════════════════ */
+async function renderMyProfile() {
+  const r = await api(`/api/admin/lawyers/${userId}`);
+  if (!r.ok) { el('mainContent').innerHTML='<p style="padding:40px;color:var(--muted)">Профиль не найден</p>'; return; }
+  const l = await r.json();
+  el('mainContent').innerHTML=`
+    <div style="max-width:700px">
+      <div class="lawyer-card" style="margin-bottom:20px">
+        <div class="lawyer-card-top" style="margin-bottom:20px">
+          <div class="lawyer-photo" style="width:88px;height:88px;cursor:pointer" onclick="el('myPhotoInp').click()">
+            ${l.photo?`<img src="/uploads/${l.photo}" alt="">`:`<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="1.2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`}
+            <div class="lawyer-photo-upload"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17,8 12,3 7,8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
+          </div>
+          <input type="file" id="myPhotoInp" accept=".jpg,.jpeg,.png" style="display:none" onchange="uploadMyPhoto('${l.id}',this)">
+          <div>
+            <div class="rname" style="font-size:1.1rem">${esc(l.fio)}</div>
+            <div class="rsub">${esc(l.specialization||'—')}</div>
+            <div class="win-rate" style="margin-top:6px">${l.won_cases||0} выигранных из ${l.total_cases||0} дел</div>
+            ${l.photo?`<button class="ab red" style="margin-top:8px;font-size:.72rem;padding:4px 10px" onclick="deleteMyPhoto('${l.id}')"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3,6 5,6 21,6"/><path d="M19,6l-1,14a2,2,0,0,1-2,2H8a2,2,0,0,1-2-2L5,6"/></svg> Удалить фото</button>`:''}
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+          <div><span class="dlbl">ФИО</span><input class="di" id="myFio" value="${esc(l.fio)}"></div>
+          <div><span class="dlbl">Специализация</span><input class="di" id="mySpec" value="${esc(l.specialization||'')}"></div>
+          <div><span class="dlbl">Телефон</span><input class="di" id="myPhone" value="${esc(l.phone||'')}"></div>
+          <div><span class="dlbl">Email</span><input class="di" id="myEmail" value="${esc(l.email||'')}"></div>
+        </div>
+        <span class="dlbl">Bio / О себе</span>
+        <textarea class="di" id="myBio">${esc(l.bio||'')}</textarea>
+        <button class="save-btn" onclick="saveMyProfile('${l.id}')"><span>Сохранить профиль</span></button>
+      </div>
+      <div class="lawyer-card" style="margin-bottom:20px">
+        <h3 style="font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:400;margin-bottom:18px">Практика</h3>
+        <span class="dlbl">Образование</span>
+        <textarea class="di" id="myEdu">${esc(l.education||'')}</textarea>
+        <span class="dlbl">Судебная практика</span>
+        <textarea class="di" id="myCourt">${esc(l.court_practice||'')}</textarea>
+        <span class="dlbl">Рабочая практика</span>
+        <textarea class="di" id="myWork">${esc(l.work_practice||'')}</textarea>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div><span class="dlbl">Стаж (лет)</span><input class="di" id="myExp" type="number" value="${l.experience_years||0}"></div>
+          <div><span class="dlbl">Выигранных дел</span><input class="di" id="myWon" type="number" value="${l.won_cases||0}"></div>
+        </div>
+        <button class="save-btn" onclick="saveMyPractice('${l.id}')"><span>Сохранить практику</span></button>
+      </div>
+      <div class="lawyer-card">
+        <h3 style="font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:400;margin-bottom:18px">Сменить пароль</h3>
+        <input class="di" type="password" id="myPass" placeholder="Новый пароль (мин. 6 символов)">
+        <button class="save-btn" onclick="changeMyPass('${l.id}')"><span>Сменить пароль</span></button>
+      </div>
+    </div>`;
+}
+
+async function saveMyProfile(id) {
+  const r=await api(`/api/admin/lawyers/${id}`,{method:'PATCH',body:JSON.stringify({fio:v('myFio'),specialization:v('mySpec'),phone:v('myPhone'),email:v('myEmail'),bio:v('myBio')})});
+  if(r.ok){toast('Профиль сохранён','ok');el('sbName').textContent=v('myFio');el('sbAv').textContent=v('myFio')[0].toUpperCase();localStorage.setItem('adm_name',v('myFio'));}
+  else toast((await r.json()).error,'er');
+}
+async function saveMyPractice(id) {
+  const r=await api(`/api/admin/lawyers/${id}`,{method:'PATCH',body:JSON.stringify({education:v('myEdu'),court_practice:v('myCourt'),work_practice:v('myWork'),experience_years:v('myExp'),won_cases:v('myWon')})});
+  if(r.ok) toast('Практика сохранена','ok'); else toast((await r.json()).error,'er');
+}
+async function changeMyPass(id) {
+  const pass=v('myPass');
+  if(!pass||pass.length<6) return toast('Пароль минимум 6 символов','er');
+  const r=await api(`/api/admin/lawyers/${id}`,{method:'PATCH',body:JSON.stringify({password:pass})});
+  if(r.ok){toast('Пароль изменён','ok');el('myPass').value='';}else toast((await r.json()).error,'er');
+}
+async function uploadMyPhoto(id, input) {
+  const file=input.files[0]; if(!file) return;
+  const fd=new FormData(); fd.append('photo',file);
+  const r=await apiForm(`/api/admin/lawyers/${id}/photo`,fd);
+  if(r.ok){toast('Фото обновлено','ok');renderMyProfile();}else toast('Ошибка загрузки','er');
+}
+
+
+/* ═══ NORMATIVE ACTS ═════════════════════════════════════ */
+async function renderActs() {
+  el('mainContent').innerHTML=`
+    <div class="toolbar">
+      <button class="btn-add" onclick="openAddAct()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Добавить акт</button>
+    </div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Название</th><th>Тип</th><th>Дата принятия</th><th>Ссылка</th><th></th></tr></thead>
+      <tbody>${acts.length?acts.map(a=>`<tr>
+        <td><div class="rname">${esc(a.name)}</div></td>
+        <td><span class="badge b-new" style="font-size:.65rem">${esc(a.type)}</span></td>
+        <td class="rdate">${a.date_adopted||'—'}</td>
+        <td>${a.link?`<a href="${esc(a.link)}" target="_blank" rel="noopener" style="color:var(--gold);font-size:.8rem">consultant.ru</a>`:'—'}</td>
+        <td><button class="ab red" onclick="delAct2('${a.id}')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3,6 5,6 21,6"/><path d="M19,6l-1,14a2,2,0,0,1-2,2H8a2,2,0,0,1-2-2L5,6"/></svg> Удалить</button></td>
+      </tr>`).join(''):`<tr><td colspan="5">${emptyState('Актов нет')}</td></tr>`}
+      </tbody>
+    </table></div>`;
+}
+function openAddAct(){
+  openMod('Новый нормативный акт',`
+    <span class="mlbl">Название *</span>
+    <input class="mi" id="aN" placeholder="Трудовой кодекс РФ">
+    <div class="mi-row">
+      <div><span class="mlbl">Тип</span><select class="mi" id="aT"><option>Кодекс</option><option>Федеральный закон</option><option>Постановление</option><option>Приказ</option><option>Иное</option></select></div>
+      <div><span class="mlbl">Дата принятия</span><input class="mi" type="date" id="aD"></div>
+    </div>
+    <span class="mlbl">Ссылка на источник</span>
+    <input class="mi" id="aL" placeholder="https://www.consultant.ru/...">
+    <div class="merr" id="merr"></div>
+    <button class="msub" onclick="submitAddAct()"><span>Добавить</span></button>`);
+}
+async function submitAddAct(){
+  const name=v('aN'); if(!name) return el('merr').textContent='Введите название';
+  const r=await api('/api/admin/normative-acts',{method:'POST',body:JSON.stringify({name,type:v('aT'),date_adopted:v('aD'),link:v('aL')})});
+  if(r.ok){closeMod();toast('Акт добавлен','ok');await loadActs();renderActs();}
+  else{const d=await r.json();el('merr').textContent=d.error;}
+}
+async function delAct2(id){
+  if(!confirm('Удалить нормативный акт?')) return;
+  const r=await api(`/api/admin/normative-acts/${id}`,{method:'DELETE'});
+  if(r.ok){toast('Удалено','ok');await loadActs();renderActs();}
+  else toast((await r.json()).error,'er');
+}
+
+/* ════════════════════════════════════════════════════════════
+   ПРЕДЗАГРУЗКА СПРАВОЧНИКОВ
+   Загружаются при каждом переходе в раздел и кешируются
+   в глобальных переменных для использования в выпадающих списках.
+════════════════════════════════════════════════════════════ */
+
+/**
+ * loadLawyers() — загружает список юристов в переменную lawyers[].
+ * try/catch: если запрос упадёт — приложение продолжит работу с пустым списком.
+ */
+async function loadLawyers() {
+  try {
+    const r = await api('/api/admin/lawyers');
+    const d = await r.json();
+    lawyers = d.lawyers || [];
+  } catch {}
+}
+
+/** loadActs() — загружает справочник нормативных актов в переменную acts[]. */
+async function loadActs() {
+  try {
+    const r = await api('/api/admin/normative-acts');
+    const d = await r.json();
+    acts = d.acts || [];
+  } catch {}
+}
+
+/**
+ * loadSideBadge() — обновляет счётчик новых обращений в сайдбаре.
+ * Число в красном кружке показывает сколько обращений ждут ответа.
+ */
+async function loadSideBadge() {
+  try {
+    const r = await api('/api/admin/stats');
+    const d = await r.json();
+    const n = d.requests.new;
+    el('badgeNew').textContent = n > 0 ? n : ''; // Пустая строка скрывает кружок
+  } catch {}
+}
+
+/* ════════════════════════════════════════════════════════════
+   ФИЛЬТРАЦИЯ И ПАГИНАЦИЯ
+════════════════════════════════════════════════════════════ */
+
+// Таймер для debounce поискового поля
+let filterTimer;
+
+/**
+ * debounceFilter() — запускает поиск с задержкой 300мс.
+ * Debounce предотвращает отправку запроса при каждом нажатии клавиши —
+ * запрос отправляется только через 300мс после последнего нажатия.
+ */
+function debounceFilter() {
+  clearTimeout(filterTimer);
+  filterTimer = setTimeout(() => renderRequests(), 300);
+}
+
+/**
+ * setF(f, btn) — устанавливает активный фильтр и перерисовывает список.
+ * @param {string}      f   — новый фильтр: 'all', 'new', 'in_progress', 'closed'
+ * @param {HTMLElement} btn — нажатая кнопка фильтра (для подсветки .active)
+ */
+function setF(f, btn) {
+  curFilter = f;
+  curPage   = 1; // Возвращаемся на первую страницу при смене фильтра
+
+  // Снимаем .active со всех кнопок фильтров, ставим на нажатую
+  document.querySelectorAll('.fb').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+
+  renderRequests(); // Перезагружаем список с новым фильтром
+}
+
+/**
+ * paginate(arr) — возвращает срез массива для текущей страницы.
+ * Используется для отображения PER (15) записей на странице.
+ * @param {Array} arr — полный массив данных
+ * @returns {Array} — срез для текущей страницы
+ */
+function paginate(arr) {
+  return arr.slice((curPage - 1) * PER, curPage * PER);
+}
+
+/**
+ * renderPager() — рисует кнопки пагинации под таблицей.
+ * Если страница только одна — кнопки не показываются.
+ */
+function renderPager() {
+  const total = Math.ceil(allData.length / PER); // Общее количество страниц
+  const pg = el('pager');
+  if (!pg) return;
+
+  if (total <= 1) { pg.innerHTML = ''; return; } // Одна страница — кнопки не нужны
+
+  // Генерируем кнопку для каждой страницы
+  pg.innerHTML = Array.from({ length: total }, (_, i) =>
+    `<button class="pg ${i + 1 === curPage ? 'active' : ''}" onclick="goPage(${i + 1})">${i + 1}</button>`
+  ).join('');
+}
+
+/**
+ * goPage(n) — переход на страницу n.
+ * @param {number} n — номер страницы
+ */
+function goPage(n) {
+  curPage = n;
+  // Рендерим нужный раздел в зависимости от текущего
+  if      (curSec === 'requests') renderRequests();
+  else if (curSec === 'clients')  renderClients();
+  else if (curSec === 'cases')    renderCases();
+}
+
+/* ════════════════════════════════════════════════════════════
+   БОКОВАЯ ПАНЕЛЬ (DRAWER)
+   Выезжает справа при открытии карточки (обращения, дела, клиента).
+════════════════════════════════════════════════════════════ */
+
+/**
+ * openDrawer() — открывает боковую панель.
+ * Блокирует скролл фона (тело страницы не прокручивается под панелью).
+ */
+function openDrawer() {
+  el('dov').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+/**
+ * closeDrawer() — закрывает боковую панель.
+ */
+function closeDrawer() {
+  el('dov').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+/**
+ * drTab(idx, t) — переключает вкладки внутри боковой панели.
+ * @param {number}      idx — индекс вкладки (0, 1, 2, 3...)
+ * @param {HTMLElement} t   — кликнутый заголовок вкладки
+ */
+function drTab(idx, t) {
+  // Переключаем .active на заголовках вкладок
+  el('drBody').querySelectorAll('.dr-tab').forEach((x, i) =>
+    x.classList.toggle('active', i === idx)
+  );
+  // Переключаем .active на панелях содержимого вкладок
+  el('drBody').querySelectorAll('.dr-panel').forEach((x, i) =>
+    x.classList.toggle('active', i === idx)
+  );
+}
+
+/* ════════════════════════════════════════════════════════════
+   МОДАЛЬНОЕ ОКНО ДЛЯ ФОРМ ДОБАВЛЕНИЯ
+   Меньше боковой панели, появляется по центру экрана.
+   Используется для: добавления юриста, дела, акта.
+════════════════════════════════════════════════════════════ */
+
+/**
+ * openMod(title, body) — открывает модальное окно с произвольным содержимым.
+ * @param {string} title — заголовок модалки
+ * @param {string} body  — HTML содержимое (поля формы)
+ */
+function openMod(title, body) {
+  el('mTitle').textContent = title;
+  el('mBody').innerHTML    = body;
+  el('mov').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+/**
+ * closeMod() — закрывает модальное окно.
+ */
+function closeMod() {
+  el('mov').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+/* ════════════════════════════════════════════════════════════
+   УТИЛИТЫ — вспомогательные функции
+════════════════════════════════════════════════════════════ */
+
+/**
+ * el(id) — короткий псевдоним для document.getElementById().
+ * Используется повсеместно для краткости кода.
+ * @param {string} id — ID DOM-элемента
+ * @returns {HTMLElement|null}
+ */
+function el(id) { return document.getElementById(id); }
+
+/**
+ * v(id) — получает значение поля ввода по ID.
+ * Возвращает пустую строку если элемент не найден.
+ * @param {string} id — ID поля ввода
+ * @returns {string}
+ */
+function v(id) {
+  const e = el(id);
+  return e ? e.value : '';
+}
+
+/**
+ * esc(s) — экранирует HTML-спецсимволы для безопасного вывода в шаблонах.
+ * Предотвращает XSS-атаки при вставке пользовательских данных в innerHTML.
+ * Заменяет: & → &amp;  < → &lt;  > → &gt;
+ * @param {*} s — любое значение (будет приведено к строке)
+ * @returns {string} — экранированная строка
+ */
+function esc(s) {
+  return String(s || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+/**
+ * fmt(d) — форматирует ISO-дату в короткий российский формат.
+ * Пример: '2024-06-01T12:30:00Z' → '01.06.2024, 12:30'
+ * @param {string} d — дата в ISO 8601 формате
+ * @returns {string} — отформатированная дата или '—'
+ */
+function fmt(d) {
+  return d ? new Date(d).toLocaleString('ru-RU', {
+    day: '2-digit', month: '2-digit', year: 'numeric',
+    hour: '2-digit', minute: '2-digit'
+  }) : '—';
+}
+
+/**
+ * fmtFull(d) — форматирует ISO-дату в полный российский формат.
+ * Пример: '2024-06-01T12:30:00Z' → 'суббота, 1 июня 2024 г. в 12:30'
+ * @param {string} d — дата в ISO 8601 формате
+ * @returns {string} — полная дата или '—'
+ */
+function fmtFull(d) {
+  return d ? new Date(d).toLocaleString('ru-RU', {
+    dateStyle: 'full', timeStyle: 'short'
+  }) : '—';
+}
+
+/**
+}
+
+/**
+ * badge(s) — генерирует HTML-бейдж для статуса обращения или дела.
+ * Возвращает цветной тег с текстом статуса.
+ * @param {string} s — код статуса: 'new', 'in_progress', 'closed', 'active'
+ * @returns {string} — HTML-строка с бейджем
+ */
+function badge(s) {
+  // Карта: код статуса → { l: текст метки, c: CSS-класс }
+  const m = {
+    new:         { l: 'Новое',    c: 'b-new' },
+    in_progress: { l: 'В работе', c: 'b-in_progress' },
+    closed:      { l: 'Завершено',c: 'b-closed' },
+    active:      { l: 'Активное', c: 'b-active' }
+  };
+  const x = m[s] || { l: s, c: '' }; // Для неизвестных статусов — показываем как есть
+  return `<span class="badge ${x.c}">${x.l}</span>`;
+}
+
+/**
+ * emptyState(msg) — генерирует HTML-заглушку для пустых таблиц.
+ * Отображается когда нет данных для отображения.
+ * @param {string} msg — текст сообщения
+ * @returns {string} — HTML-строка с иконкой и текстом
+ */
+function emptyState(msg) {
+  return `<div class="empty-state">
+    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+      <circle cx="12" cy="12" r="10"/>
+      <line x1="8" y1="12" x2="16" y2="12"/>
+    </svg>
+    <p>${msg}</p>
+  </div>`;
+}
+
+/* ════════════════════════════════════════════════════════════
+   TOAST-УВЕДОМЛЕНИЯ
+   Небольшие всплывающие сообщения в нижнем правом углу экрана.
+   Исчезают автоматически через 3.2 секунды.
+════════════════════════════════════════════════════════════ */
+
+// Таймер для автоматического скрытия toast
+let tT;
+
+/**
+ * toast(msg, type) — показывает уведомление.
+ * @param {string} msg  — текст сообщения
+ * @param {string} type — тип: 'ok' (зелёный успех), 'er' (красная ошибка), '' (чёрный нейтральный)
+ */
+function toast(msg, type = '') {
+  const t = el('toast');
+
+  // Добавляем SVG-иконку в зависимости от типа сообщения
+  const icon = type === 'ok'
+    ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20,6 9,17 4,12"/></svg>'  // Галочка
+    : type === 'er'
+    ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>'  // Крестик
+    : '';
+
+  t.innerHTML  = `${icon} ${msg}`;
+
+  // Устанавливаем CSS-классы: базовый + show + цветовой тип
+  t.className = `toast show ${type === 'ok' ? 'ok' : type === 'er' ? 'er' : ''}`;
+
+  // Сбрасываем предыдущий таймер и запускаем новый на 3.2 секунды
+  clearTimeout(tT);
+  tT = setTimeout(() => t.className = 'toast', 3200); // Убираем .show → toast скрывается
+}
+</script>
+</body>
+</html>

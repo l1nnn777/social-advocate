@@ -1,0 +1,41 @@
+#cloud-config
+package_update: true
+packages:
+  - git
+  - nodejs
+  - npm
+
+users:
+  - name: vmadmin
+    shell: /bin/bash
+    lock_passwd: true
+    sudo: 'ALL=(ALL) NOPASSWD:ALL'
+    ssh_authorized_keys:
+      - ${jsonencode(ssh_public_key)}
+
+write_files:
+  - path: /etc/systemd/system/social-advocate.service
+    permissions: '0644'
+    content: |
+      [Unit]
+      Description=Social Advocate Node.js application
+      After=network.target
+
+      [Service]
+      Type=simple
+      WorkingDirectory=/opt/social-advocate
+      ExecStart=/usr/bin/npm start
+      Restart=always
+      Environment=NODE_ENV=production
+      Environment=PORT=3000
+      EnvironmentFile=/etc/social-advocate.env
+      Environment=REQUEST_EVENT_FUNCTION_ID=${request_event_function_id}
+      Environment=OBJECT_STORAGE_FRONTEND=${object_storage_frontend}
+      ExecStartPre=/usr/bin/test -s /etc/social-advocate.env
+
+      [Install]
+      WantedBy=multi-user.target
+
+runcmd:
+  - [ bash, -lc, "systemctl daemon-reload" ]
+  - [ bash, -lc, "echo 'Clone the repository to /opt/social-advocate, install dependencies, initialize the database, then enable social-advocate.service.'" ]

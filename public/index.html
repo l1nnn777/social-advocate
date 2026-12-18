@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Социальный Адвокат — Бесплатная юридическая помощь</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400;1,500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root{--ink:#0a0a0f;--cream:#f5f1ea;--warm:#ede8df;--gold:#b89a4a;--gold2:#d4b46a;--muted:#6e6a60;--line:rgba(10,10,15,.1);--white:#fff;--red:#c0392b}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{font-family:'Outfit',sans-serif;background:var(--cream);color:var(--ink);overflow-x:hidden}
+
+    /* CURSOR */
+    .cursor{position:fixed;width:8px;height:8px;background:var(--gold);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);mix-blend-mode:multiply}
+    .cursor-ring{position:fixed;width:36px;height:36px;border:1px solid rgba(184,154,74,.45);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:all .18s ease}
+    body:has(a:hover) .cursor-ring,body:has(button:hover) .cursor-ring{width:52px;height:52px;border-color:var(--gold)}
+
+    /* NOISE */
+    body::before{content:'';position:fixed;inset:0;z-index:0;opacity:.03;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");pointer-events:none}
+
+    /* HEADER */
+    header{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 5vw;height:74px;transition:background .4s,backdrop-filter .4s,border-color .4s}
+    header.scrolled{background:rgba(245,241,234,.93);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+    .logo{display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--ink)}
+    .logo-mark{width:40px;height:40px;border:1px solid var(--gold);display:grid;place-items:center;position:relative;overflow:hidden}
+    .logo-mark::before{content:'';position:absolute;inset:0;background:var(--gold);transform:scaleY(0);transform-origin:bottom;transition:transform .4s ease}
+    .logo:hover .logo-mark::before{transform:scaleY(1)}
+    .logo-mark svg{position:relative;z-index:1;transition:stroke .4s}
+    .logo:hover .logo-mark svg{stroke:var(--white)}
+    .logo-name{font-family:'Playfair Display',serif;font-size:1rem;font-weight:500}
+    .logo-sub{font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+    nav{display:flex;align-items:center;gap:36px}
+    nav a{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-decoration:none;position:relative;padding-bottom:2px}
+    nav a::after{content:'';position:absolute;bottom:0;left:0;width:0;height:1px;background:var(--gold);transition:width .3s}
+    nav a:hover{color:var(--ink)}
+    nav a:hover::after{width:100%}
+    .btn-nav{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;background:var(--ink);color:var(--white);padding:11px 26px;border:none;cursor:pointer;font-family:'Outfit',sans-serif;font-weight:500;position:relative;overflow:hidden;transition:color .3s}
+    .btn-nav::before{content:'';position:absolute;inset:0;background:var(--gold);transform:scaleX(0);transform-origin:left;transition:transform .35s ease}
+    .btn-nav:hover::before{transform:scaleX(1)}
+    .btn-nav span{position:relative;z-index:1}
+
+    /* HERO */
+    .hero{min-height:100vh;display:grid;place-items:center;padding:120px 5vw 80px;position:relative;overflow:hidden}
+    .hero-grid{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(10,10,15,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(10,10,15,.04) 1px,transparent 1px);background-size:80px 80px;animation:gridShift 20s linear infinite}
+    @keyframes gridShift{0%{background-position:0 0,0 0}100%{background-position:80px 80px,80px 80px}}
+    .orb{position:absolute;border-radius:50%;filter:blur(80px);pointer-events:none;animation:float 12s ease-in-out infinite}
+    .orb-1{width:500px;height:500px;background:radial-gradient(circle,rgba(184,154,74,.12) 0%,transparent 70%);top:-100px;right:-100px;animation-duration:15s}
+    .orb-2{width:300px;height:300px;background:radial-gradient(circle,rgba(184,154,74,.08) 0%,transparent 70%);bottom:0;left:10%;animation-duration:10s;animation-delay:-5s}
+    @keyframes float{0%,100%{transform:translateY(0) rotate(0deg)}33%{transform:translateY(-30px) rotate(2deg)}66%{transform:translateY(15px) rotate(-1deg)}}
+    .hero-line{position:absolute;width:1px;height:60%;background:linear-gradient(transparent,var(--gold),transparent);right:15vw;top:20%;animation:lineFade 3s ease both;opacity:.4}
+    @keyframes lineFade{from{opacity:0;transform:scaleY(0)}to{opacity:.4;transform:scaleY(1)}}
+    .hero-inner{max-width:960px;text-align:center;position:relative;z-index:1}
+    .hero-tag{display:inline-flex;align-items:center;gap:12px;font-size:.7rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-bottom:48px;opacity:0;animation:fadeUp .8s ease .2s both}
+    .hero-tag::before,.hero-tag::after{content:'';height:1px;width:32px;background:var(--gold);opacity:.6}
+    .hero-h1{font-family:'Playfair Display',serif;font-size:clamp(3.2rem,8vw,7rem);font-weight:400;line-height:1.02;letter-spacing:-.02em;margin-bottom:32px;opacity:0;animation:fadeUp .9s ease .4s both}
+    .hero-h1 .line-1{display:block}
+    .hero-h1 .line-2{display:block;font-style:italic;background:linear-gradient(90deg,var(--gold) 0%,var(--gold2) 40%,var(--gold) 100%);background-size:200% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:fadeUp .9s ease .4s both,shimmer 4s linear 1.3s infinite}
+    @keyframes shimmer{0%{background-position:200% center}100%{background-position:-200% center}}
+    .hero-desc{font-size:1.1rem;font-weight:300;color:var(--muted);max-width:580px;margin:0 auto 64px;line-height:1.9;opacity:0;animation:fadeUp .8s ease .6s both}
+    .hero-cta{display:flex;align-items:center;justify-content:center;gap:20px;flex-wrap:wrap;opacity:0;animation:fadeUp .8s ease .8s both}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+    .btn-hero{position:relative;overflow:hidden;font-family:'Outfit',sans-serif;font-size:.88rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;padding:20px 56px;border:none;cursor:pointer;transition:color .3s}
+    .btn-hero-primary{background:var(--ink);color:var(--white)}
+    .btn-hero-primary::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--gold),var(--gold2));transform:translateX(-100%);transition:transform .4s ease}
+    .btn-hero-primary:hover::before{transform:translateX(0)}
+    .btn-hero-primary span{position:relative;z-index:1}
+    .btn-hero-secondary{background:transparent;color:var(--ink);padding:20px 56px;border:1px solid rgba(10,10,15,.25);transition:all .3s}
+    .btn-hero-secondary:hover{border-color:var(--ink);background:var(--ink);color:var(--white)}
+
+    /* MARQUEE */
+    .marquee-wrap{overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--ink);padding:18px 0}
+    .marquee-track{display:flex;animation:marquee 24s linear infinite;width:max-content}
+    @keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+    .marquee-track:hover{animation-play-state:paused}
+    .m-item{display:flex;align-items:center;gap:40px;padding:0 40px;white-space:nowrap;font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.4)}
+    .m-dot{width:4px;height:4px;background:var(--gold);border-radius:50%;flex-shrink:0}
+
+    /* STATS */
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line)}
+    .stat{padding:48px 32px;border-right:1px solid var(--line);position:relative;overflow:hidden;cursor:default}
+    .stat:last-child{border-right:none}
+    .stat::before{content:'';position:absolute;bottom:0;left:0;width:0;height:2px;background:var(--gold);transition:width .6s ease}
+    .stat:hover::before{width:100%}
+    .stat-n{font-family:'Playfair Display',serif;font-size:3.4rem;font-weight:400;color:var(--ink);display:block;line-height:1;margin-bottom:10px;transition:color .3s}
+    .stat:hover .stat-n{color:var(--gold)}
+    .stat-l{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+
+    /* SECTIONS */
+    .sec{padding:110px 5vw}
+    .sec-eyebrow{font-size:.68rem;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);margin-bottom:20px;display:block}
+    .sec-title{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,4.5vw,3.8rem);font-weight:400;line-height:1.08}
+    .sec-title em{font-style:italic}
+
+    /* SERVICES */
+    .services-header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:64px}
+    .srv-grid{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line)}
+    .srv-card{padding:48px 40px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);position:relative;overflow:hidden;transition:background .35s}
+    .srv-card:nth-child(3n){border-right:none}
+    .srv-card:nth-child(n+4){border-bottom:none}
+    .srv-card::before{content:'';position:absolute;inset:0;background:var(--ink);transform:scaleY(0);transform-origin:bottom;transition:transform .5s cubic-bezier(.16,1,.3,1)}
+    .srv-card:hover::before{transform:scaleY(1)}
+    .srv-card>*{position:relative;z-index:1}
+    /* Numbers bright — visible always */
+    .srv-num{font-family:'Playfair Display',serif;font-size:4rem;font-weight:400;color:rgba(10,10,15,.22);line-height:1;display:block;margin-bottom:24px;transition:color .35s}
+    .srv-card:hover .srv-num{color:rgba(255,255,255,.15)}
+    .srv-icon{width:42px;height:42px;margin-bottom:24px;stroke:var(--gold);transition:stroke .35s}
+    .srv-card:hover .srv-icon{stroke:var(--gold2)}
+    .srv-name{font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:400;margin-bottom:14px;transition:color .35s}
+    .srv-card:hover .srv-name{color:var(--white)}
+    .srv-text{font-size:.87rem;line-height:1.8;color:var(--muted);transition:color .35s}
+    .srv-card:hover .srv-text{color:rgba(255,255,255,.5)}
+
+    /* HOW */
+    .how-sec{background:var(--ink);padding:110px 5vw}
+    .how-sec .sec-eyebrow{color:var(--gold2)}
+    .how-sec .sec-title{color:var(--white)}
+    .steps{display:grid;grid-template-columns:repeat(4,1fr);margin-top:72px;border:1px solid rgba(255,255,255,.06)}
+    .step{padding:48px 36px;border-right:1px solid rgba(255,255,255,.06);position:relative}
+    .step:last-child{border-right:none}
+    .step::after{content:'';position:absolute;top:48px;right:-1px;width:1px;height:0;background:var(--gold);transition:height .6s ease}
+    .step:hover::after{height:calc(100% - 96px)}
+    /* Step numbers brighter */
+    .step-num{font-family:'Playfair Display',serif;font-size:5rem;font-weight:400;color:rgba(255,255,255,.18);line-height:1;display:block;margin-bottom:20px}
+    .step-title{font-size:.95rem;font-weight:500;color:var(--gold2);margin-bottom:14px;letter-spacing:.03em}
+    .step-text{font-size:.85rem;line-height:1.8;color:rgba(255,255,255,.45)}
+
+    /* ABOUT — no 2019 badge */
+    .about-grid{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center}
+    .about-stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line)}
+    .about-stat-cell{background:var(--cream);padding:36px 32px;position:relative;overflow:hidden;transition:background .3s}
+    .about-stat-cell:hover{background:var(--white)}
+    .about-stat-cell::before{content:'';position:absolute;bottom:0;left:0;width:0;height:2px;background:var(--gold);transition:width .5s}
+    .about-stat-cell:hover::before{width:100%}
+    .about-stat-cell strong{font-family:'Playfair Display',serif;font-size:3rem;font-weight:400;color:var(--gold);display:block;line-height:1;margin-bottom:8px}
+    .about-stat-cell span{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+    .about-list{list-style:none;margin-top:36px}
+    .about-list li{padding:16px 0;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:16px;font-size:.92rem;transition:padding-left .3s}
+    .about-list li:hover{padding-left:6px}
+    .about-list li::before{content:'';flex-shrink:0;width:20px;height:1px;background:var(--gold)}
+
+    /* NORMATIVE */
+    .acts-sec{background:var(--warm);padding:90px 5vw}
+    .acts-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);margin-top:56px}
+    .act-card{background:var(--warm);padding:32px 36px;position:relative;overflow:hidden;transition:background .3s}
+    .act-card::before{content:'';position:absolute;left:0;top:0;width:2px;height:0;background:var(--gold);transition:height .5s ease}
+    .act-card:hover{background:var(--cream)}
+    .act-card:hover::before{height:100%}
+    .act-type{font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+    .act-name{font-family:'Playfair Display',serif;font-size:1rem;font-weight:400;margin-bottom:14px;line-height:1.4}
+    .act-link{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:color .25s}
+    .act-link::after{content:'→';transition:transform .25s}
+    .act-link:hover{color:var(--gold)}
+    .act-link:hover::after{transform:translateX(4px)}
+
+    /* STATUS */
+    .status-sec{padding:90px 5vw}
+    .status-inner{max-width:640px}
+    .status-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:40px 0 20px}
+    .f-label{display:block;font-size:.67rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+    .f-input{width:100%;padding:15px 18px;border:1px solid var(--line);background:var(--white);font-family:'Outfit',sans-serif;font-size:.9rem;color:var(--ink);outline:none;transition:border-color .25s,box-shadow .25s}
+    .f-input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(184,154,74,.08)}
+    .status-result{margin-top:24px;padding:28px 32px;border:1px solid var(--line);background:var(--white);display:none;animation:fadeUp .4s ease}
+    .status-result.show{display:block}
+
+    /* FOOTER */
+    footer{background:var(--ink);padding:80px 5vw 48px}
+    .footer-top{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:56px;padding-bottom:56px;border-bottom:1px solid rgba(255,255,255,.07);margin-bottom:40px}
+    .ft-brand p{font-size:.86rem;line-height:1.9;margin-top:20px;color:rgba(255,255,255,.35);max-width:280px}
+    .ft-col h4{font-size:.67rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold2);margin-bottom:22px}
+    .ft-col ul{list-style:none}
+    .ft-col li{margin-bottom:11px}
+    .ft-col a{color:rgba(255,255,255,.35);text-decoration:none;font-size:.87rem;transition:color .2s}
+    .ft-col a:hover{color:var(--white)}
+    .footer-bottom{display:flex;justify-content:space-between;align-items:center;font-size:.76rem;color:rgba(255,255,255,.25)}
+
+    /* MODAL */
+    .overlay{position:fixed;inset:0;z-index:1000;background:rgba(10,10,15,.75);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .35s}
+    .overlay.open{opacity:1;pointer-events:all}
+    .modal{background:var(--cream);width:100%;max-width:660px;max-height:92vh;overflow-y:auto;transform:translateY(24px) scale(.98);transition:transform .4s cubic-bezier(.16,1,.3,1)}
+    .overlay.open .modal{transform:translateY(0) scale(1)}
+    .modal-head{padding:40px 44px 24px;display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid var(--line)}
+    .modal-head h2{font-family:'Playfair Display',serif;font-size:2rem;font-weight:400}
+    .modal-head p{font-size:.85rem;color:var(--muted);margin-top:6px}
+    .modal-x{background:none;border:1px solid var(--line);cursor:pointer;width:36px;height:36px;display:grid;place-items:center;color:var(--muted);font-size:.9rem;transition:all .2s;flex-shrink:0}
+    .modal-x:hover{background:var(--ink);color:var(--white);border-color:var(--ink)}
+    .modal-body{padding:28px 44px 44px}
+    .fg{margin-bottom:18px}
+    .fg-label{display:block;font-size:.67rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+    .fg-label .req{color:var(--gold)}
+    .fg input,.fg textarea,.fg select{width:100%;padding:14px 18px;border:1px solid var(--line);background:var(--white);font-family:'Outfit',sans-serif;font-size:.9rem;color:var(--ink);outline:none;transition:border-color .25s,box-shadow .25s;resize:vertical}
+    .fg input:focus,.fg textarea:focus,.fg select:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(184,154,74,.08)}
+    .fg input.error,.fg textarea.error,.fg select.error{border-color:var(--red)}
+    .fg textarea{min-height:110px}
+    .fg select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='7'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236e6a60' fill='none' stroke-width='1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center}
+    .fg-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .fg-err{font-size:.76rem;color:var(--red);margin-top:5px;display:none}
+    .fg-err.show{display:block}
+
+    /* Phone field */
+    .phone-wrap{position:relative}
+    .phone-prefix{position:absolute;left:18px;top:50%;transform:translateY(-50%);font-family:'Outfit',sans-serif;font-size:.9rem;color:var(--ink);pointer-events:none;user-select:none}
+    .phone-wrap input{padding-left:44px}
+
+    /* Address with Yandex */
+    .addr-wrap{position:relative}
+    .addr-suggestions{position:absolute;top:100%;left:0;right:0;background:var(--white);border:1px solid var(--line);border-top:none;z-index:50;max-height:220px;overflow-y:auto;display:none;box-shadow:0 8px 24px rgba(10,10,15,.08)}
+    .addr-suggestions.show{display:block}
+    .addr-sug-item{padding:12px 18px;font-size:.88rem;cursor:pointer;border-bottom:1px solid var(--line);transition:background .12s;user-select:none}
+    .addr-sug-item:hover,.addr-sug-item:active{background:var(--warm)}
+    .addr-sug-item:last-child{border-bottom:none}
+
+    /* Consent checkbox */
+    .consent-row{display:flex;align-items:flex-start;gap:12px;margin-top:16px;margin-bottom:6px}
+    .consent-row input[type="checkbox"]{width:18px;height:18px;margin-top:2px;accent-color:var(--gold);flex-shrink:0;cursor:pointer}
+    .consent-row label{font-size:.8rem;color:var(--muted);line-height:1.6;cursor:pointer}
+    .consent-row a{color:var(--gold);text-decoration:none}
+    .consent-row a:hover{text-decoration:underline}
+
+    .btn-submit{width:100%;background:var(--ink);color:var(--white);font-family:'Outfit',sans-serif;font-size:.85rem;font-weight:500;letter-spacing:.12em;text-transform:uppercase;padding:18px;border:none;cursor:pointer;position:relative;overflow:hidden;margin-top:14px;transition:color .3s}
+    .btn-submit::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--gold),var(--gold2));transform:scaleX(0);transform-origin:left;transition:transform .4s ease}
+    .btn-submit:hover::before{transform:scaleX(1)}
+    .btn-submit span{position:relative;z-index:1}
+    .btn-submit:disabled{opacity:.55;cursor:not-allowed}
+    .form-err-main{color:var(--red);font-size:.82rem;margin-top:12px;text-align:center}
+
+    /* Success */
+    .success-state{text-align:center;padding:48px 20px}
+    .success-icon{width:72px;height:72px;margin:0 auto 28px;border:1px solid var(--gold);display:grid;place-items:center}
+    .success-icon svg{stroke:var(--gold)}
+    .success-state h3{font-family:'Playfair Display',serif;font-size:2rem;font-weight:400;margin-bottom:14px}
+    .success-state p{color:var(--muted);font-size:.9rem;line-height:1.8}
+    .success-num{margin-top:28px;padding:20px 32px;border:1px solid rgba(184,154,74,.35);background:rgba(184,154,74,.06)}
+    .success-num strong{font-family:'Playfair Display',serif;font-size:1.6rem;color:var(--gold)}
+    .success-num small{display:block;font-size:.75rem;color:var(--muted);margin-top:4px}
+
+    /* REVEAL */
+    .reveal{opacity:0;transform:translateY(32px);transition:opacity .8s ease,transform .8s ease}
+    .reveal.visible{opacity:1;transform:translateY(0)}
+
+    @media(max-width:1024px){
+      .srv-grid{grid-template-columns:repeat(2,1fr)}
+      .srv-card:nth-child(3n){border-right:1px solid var(--line)}
+      .srv-card:nth-child(2n){border-right:none}
+      .about-grid{grid-template-columns:1fr}
+      .acts-grid{grid-template-columns:repeat(2,1fr)}
+      .footer-top{grid-template-columns:1fr 1fr;gap:40px}
+    }
+    @media(max-width:768px){
+      nav{display:none}
+      .stats{grid-template-columns:repeat(2,1fr)}
+      .stat:nth-child(2){border-right:none}
+      .stat:nth-child(3),.stat:nth-child(4){border-top:1px solid var(--line)}
+      .srv-grid{grid-template-columns:1fr}
+      .srv-card{border-right:none!important}
+      .steps{grid-template-columns:1fr}
+      .step{border-right:none;border-bottom:1px solid rgba(255,255,255,.06)}
+      .acts-grid{grid-template-columns:1fr}
+      .status-row{grid-template-columns:1fr}
+      .footer-top{grid-template-columns:1fr}
+      .footer-bottom{flex-direction:column;gap:10px;text-align:center}
+      .modal-head,.modal-body{padding-left:22px;padding-right:22px}
+      .fg-row{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+
+<div class="cursor" id="cur"></div>
+<div class="cursor-ring" id="curR"></div>
+
+<!-- HEADER -->
+<header id="hdr">
+  <a href="/" class="logo">
+    <div class="logo-mark">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.5"><path d="M12 2L3 7l9 5 9-5-9-5zM3 17l9 5 9-5M3 12l9 5 9-5"/></svg>
+    </div>
+    <div>
+      <div class="logo-name">Социальный Адвокат</div>
+      <div class="logo-sub">Бесплатная юридическая помощь</div>
+    </div>
+  </a>
+  <nav>
+    <a href="#services">Направления</a>
+    <a href="#about">О проекте</a>
+    <a href="#acts">Законодательство</a>
+    <a href="#how">Процесс</a>
+    <a href="#status">Статус</a>
+  </nav>
+  <button class="btn-nav" onclick="openModal()"><span>Оставить обращение</span></button>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="hero-line"></div>
+  <div class="hero-inner">
+    <div class="hero-tag">Федеральный закон № 324-ФЗ · Бесплатно</div>
+    <h1 class="hero-h1">
+      <span class="line-1">Защита ваших прав</span>
+      <span class="line-2">доступна каждому</span>
+    </h1>
+    <p class="hero-desc">Квалифицированная юридическая помощь без оплаты. Наши специалисты разберутся в ситуации и предложат законное решение.</p>
+    <div class="hero-cta">
+      <button class="btn-hero btn-hero-primary" onclick="openModal()"><span>Оставить обращение</span></button>
+      <button class="btn-hero btn-hero-secondary" onclick="document.getElementById('how').scrollIntoView({behavior:'smooth'})">Как это работает</button>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <div class="m-item"><span class="m-dot"></span>Жилищные споры</div>
+    <div class="m-item"><span class="m-dot"></span>Трудовые конфликты</div>
+    <div class="m-item"><span class="m-dot"></span>Семейное право</div>
+    <div class="m-item"><span class="m-dot"></span>Права потребителей</div>
+    <div class="m-item"><span class="m-dot"></span>Административные дела</div>
+    <div class="m-item"><span class="m-dot"></span>Нормативная база</div>
+    <div class="m-item"><span class="m-dot"></span>Досудебные претензии</div>
+    <div class="m-item"><span class="m-dot"></span>Исковые заявления</div>
+    <div class="m-item"><span class="m-dot"></span>Жилищные споры</div>
+    <div class="m-item"><span class="m-dot"></span>Трудовые конфликты</div>
+    <div class="m-item"><span class="m-dot"></span>Семейное право</div>
+    <div class="m-item"><span class="m-dot"></span>Права потребителей</div>
+    <div class="m-item"><span class="m-dot"></span>Административные дела</div>
+    <div class="m-item"><span class="m-dot"></span>Нормативная база</div>
+    <div class="m-item"><span class="m-dot"></span>Досудебные претензии</div>
+    <div class="m-item"><span class="m-dot"></span>Исковые заявления</div>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stat reveal"><span class="stat-n" data-target="2400">0</span><div class="stat-l">Решённых дел</div></div>
+  <div class="stat reveal" style="transition-delay:.1s"><span class="stat-n">100%</span><div class="stat-l">Бесплатно для граждан</div></div>
+  <div class="stat reveal" style="transition-delay:.2s"><span class="stat-n">2 часа</span><div class="stat-l">Среднее время ответа</div></div>
+  <div class="stat reveal" style="transition-delay:.3s"><span class="stat-n" data-target="12">0</span><div class="stat-l">Опытных юристов</div></div>
+</div>
+
+<!-- SERVICES -->
+<section class="sec" id="services">
+  <div class="services-header reveal">
+    <div>
+      <span class="sec-eyebrow">Направления помощи</span>
+      <h2 class="sec-title">Мы работаем по<br><em>всем категориям</em> дел</h2>
+    </div>
+  </div>
+  <div class="srv-grid">
+    <div class="srv-card reveal">
+      <span class="srv-num">01</span>
+      <svg class="srv-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>
+      <div class="srv-name">Жилищные споры</div>
+      <p class="srv-text">Выселение, приватизация, раздел имущества, споры с управляющими компаниями и ЖКХ.</p>
+    </div>
+    <div class="srv-card reveal" style="transition-delay:.08s">
+      <span class="srv-num">02</span>
+      <svg class="srv-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/></svg>
+      <div class="srv-name">Трудовые конфликты</div>
+      <p class="srv-text">Незаконное увольнение, невыплата зарплаты, нарушения трудового договора.</p>
+    </div>
+    <div class="srv-card reveal" style="transition-delay:.16s">
+      <span class="srv-num">03</span>
+      <svg class="srv-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+      <div class="srv-name">Семейное право</div>
+      <p class="srv-text">Развод, алименты, раздел совместного имущества, защита прав детей.</p>
+    </div>
+    <div class="srv-card reveal" style="transition-delay:.24s">
+      <span class="srv-num">04</span>
+      <svg class="srv-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+      <div class="srv-name">Права потребителей</div>
+      <p class="srv-text">Возврат товаров, некачественные услуги, споры с банками и страховыми компаниями.</p>
+    </div>
+    <div class="srv-card reveal" style="transition-delay:.32s">
+      <span class="srv-num">05</span>
+      <svg class="srv-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      <div class="srv-name">Административные дела</div>
+      <p class="srv-text">Жалобы на органы власти, обжалование штрафов и постановлений.</p>
+    </div>
+    <div class="srv-card reveal" style="transition-delay:.40s">
+      <span class="srv-num">06</span>
+      <svg class="srv-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <div class="srv-name">Уголовные консультации</div>
+      <p class="srv-text">Разъяснение прав при задержании, помощь пострадавшим и свидетелям.</p>
+    </div>
+  </div>
+</section>
+
+<!-- HOW -->
+<section class="how-sec" id="how">
+  <div class="reveal"><span class="sec-eyebrow">Простой процесс</span><h2 class="sec-title">Как мы работаем</h2></div>
+  <div class="steps">
+    <div class="step reveal" style="transition-delay:.1s">
+      <span class="step-num">01</span>
+      <div class="step-title">Оставьте обращение</div>
+      <p class="step-text">Нажмите кнопку, заполните форму с описанием вашей проблемы. Занимает 2 минуты.</p>
+    </div>
+    <div class="step reveal" style="transition-delay:.2s">
+      <span class="step-num">02</span>
+      <div class="step-title">Регистрация дела</div>
+      <p class="step-text">Обращение получает уникальный номер и автоматически поступает к специалисту.</p>
+    </div>
+    <div class="step reveal" style="transition-delay:.3s">
+      <span class="step-num">03</span>
+      <div class="step-title">Анализ ситуации</div>
+      <p class="step-text">Юрист изучает обстоятельства и формирует план помощи по законодательству.</p>
+    </div>
+    <div class="step reveal" style="transition-delay:.4s">
+      <span class="step-num">04</span>
+      <div class="step-title">Обратная связь</div>
+      <p class="step-text">Вы получаете развёрнутую консультацию с конкретными рекомендациями.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="sec" id="about">
+  <div class="about-grid">
+    <div class="reveal">
+      <span class="sec-eyebrow">О проекте</span>
+      <h2 class="sec-title" style="margin-bottom:22px">Социальный адвокат —<br><em>реальная помощь</em></h2>
+      <p style="font-size:.93rem;line-height:1.9;color:var(--muted);margin-bottom:16px">Наш проект создан для того, чтобы каждый гражданин мог получить квалифицированную юридическую помощь вне зависимости от материального положения.</p>
+      <p style="font-size:.93rem;line-height:1.9;color:var(--muted)">Работаем в рамках Федерального закона № 324-ФЗ и оказываем поддержку социально незащищённым категориям граждан.</p>
+      <ul class="about-list">
+        <li>Квалифицированные юристы с опытом от 5 лет</li>
+        <li>Помощь оказывается полностью бесплатно</li>
+        <li>Конфиденциальность гарантирована</li>
+        <li>Соответствие требованиям ФЗ № 324</li>
+      </ul>
+    </div>
+    <div class="reveal" style="transition-delay:.15s">
+      <div class="about-stats-grid">
+        <div class="about-stat-cell">
+          <strong>2 400+</strong>
+          <span>Решённых дел</span>
+        </div>
+        <div class="about-stat-cell">
+          <strong>7+</strong>
+          <span>Лет работы</span>
+        </div>
+        <div class="about-stat-cell">
+          <strong>12</strong>
+          <span>Опытных юристов</span>
+        </div>
+        <div class="about-stat-cell">
+          <strong>100%</strong>
+          <span>Бесплатно</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- NORMATIVE -->
+<section class="acts-sec" id="acts">
+  <div class="reveal"><span class="sec-eyebrow">Правовая основа</span><h2 class="sec-title">Нормативная <em>база</em></h2></div>
+  <div class="acts-grid">
+    <div class="act-card reveal" style="transition-delay:.05s"><div class="act-type">Кодекс</div><div class="act-name">Трудовой кодекс Российской Федерации</div><a class="act-link" href="https://www.consultant.ru/document/cons_doc_LAW_34683/" target="_blank" rel="noopener">Открыть источник</a></div>
+    <div class="act-card reveal" style="transition-delay:.1s"><div class="act-type">Кодекс</div><div class="act-name">Гражданский кодекс Российской Федерации</div><a class="act-link" href="https://www.consultant.ru/document/cons_doc_LAW_5142/" target="_blank" rel="noopener">Открыть источник</a></div>
+    <div class="act-card reveal" style="transition-delay:.15s"><div class="act-type">Федеральный закон</div><div class="act-name">ФЗ № 324 «О бесплатной юридической помощи в РФ»</div><a class="act-link" href="https://www.consultant.ru/document/cons_doc_LAW_121887/" target="_blank" rel="noopener">Открыть источник</a></div>
+    <div class="act-card reveal" style="transition-delay:.2s"><div class="act-type">Кодекс</div><div class="act-name">Семейный кодекс Российской Федерации</div><a class="act-link" href="https://www.consultant.ru/document/cons_doc_LAW_8982/" target="_blank" rel="noopener">Открыть источник</a></div>
+    <div class="act-card reveal" style="transition-delay:.25s"><div class="act-type">Федеральный закон</div><div class="act-name">ФЗ № 40 «Об обязательном страховании ОСАГО»</div><a class="act-link" href="https://www.consultant.ru/document/cons_doc_LAW_36528/" target="_blank" rel="noopener">Открыть источник</a></div>
+    <div class="act-card reveal" style="transition-delay:.3s"><div class="act-type">Кодекс</div><div class="act-name">Жилищный кодекс Российской Федерации</div><a class="act-link" href="https://www.consultant.ru/document/cons_doc_LAW_51057/" target="_blank" rel="noopener">Открыть источник</a></div>
+  </div>
+</section>
+
+<!-- STATUS — 4 цифры -->
+<section class="status-sec" id="status">
+  <div class="status-inner reveal">
+    <span class="sec-eyebrow">Проверить статус</span>
+    <h2 class="sec-title">Узнайте состояние<br><em>вашего обращения</em></h2>
+    <p style="font-size:.9rem;color:var(--muted);line-height:1.8;margin-top:20px">Введите номер обращения и последние <strong>4 цифры</strong> вашего телефона.</p>
+    <div class="status-row">
+      <div><label class="f-label">Номер обращения</label><input class="f-input" type="number" id="stNum" placeholder="5" min="1"></div>
+      <div><label class="f-label">Последние 4 цифры телефона</label><input class="f-input" type="text" id="stPhone" placeholder="3358" maxlength="4"></div>
+    </div>
+    <button class="btn-hero btn-hero-primary" style="width:100%;max-width:280px" onclick="checkStatus()"><span>Проверить статус</span></button>
+    <div class="status-result" id="stResult"></div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div class="ft-brand">
+      <a href="/" class="logo">
+        <div class="logo-mark" style="border-color:rgba(255,255,255,.15)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.5"><path d="M12 2L3 7l9 5 9-5-9-5zM3 17l9 5 9-5M3 12l9 5 9-5"/></svg></div>
+        <div><div class="logo-name">Социальный Адвокат</div><div class="logo-sub">Бесплатная юридическая помощь</div></div>
+      </a>
+      <p>Оказание бесплатной юридической помощи в соответствии с Федеральным законом № 324-ФЗ.</p>
+    </div>
+    <div class="ft-col"><h4>Направления</h4><ul><li><a href="#services">Жилищные споры</a></li><li><a href="#services">Трудовые конфликты</a></li><li><a href="#services">Семейное право</a></li><li><a href="#services">Права потребителей</a></li><li><a href="#services">Административные дела</a></li></ul></div>
+    <div class="ft-col"><h4>Навигация</h4><ul><li><a href="#about">О проекте</a></li><li><a href="#acts">Законодательство</a></li><li><a href="#how">Как работаем</a></li><li><a href="#status">Статус обращения</a></li></ul></div>
+    <div class="ft-col"><h4>Контакты</h4><ul><li><a href="mailto:info@legalaid.ru">info@legalaid.ru</a></li><li><a href="tel:+78001234567">8-800-123-45-67</a></li><li><a href="#">Пн–Пт: 9:00–18:00</a></li><li><a href="/admin">Вход для юристов</a></li></ul></div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 Социальный Адвокат. Все права защищены.</span>
+    <span>Помощь оказывается бесплатно · ФЗ № 324-ФЗ</span>
+  </div>
+</footer>
+
+<!-- MODAL -->
+<div class="overlay" id="overlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-head">
+      <div><h2>Оставить обращение</h2><p>Конфиденциально · Бесплатно · ФЗ № 324</p></div>
+      <button class="modal-x" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="modalContent">
+
+        <div class="fg">
+          <label class="fg-label">Фамилия Имя Отчество <span class="req">*</span></label>
+          <input type="text" id="mFio" placeholder="Иванов Иван Иванович" oninput="clearErr(this)">
+          <div class="fg-err" id="errFio">Введите ваше ФИО (минимум 5 символов)</div>
+        </div>
+
+        <div class="fg-row">
+          <div class="fg">
+            <label class="fg-label">Телефон <span class="req">*</span></label>
+            <div class="phone-wrap">
+              <span class="phone-prefix">+7</span>
+              <input type="tel" id="mPhone" placeholder="9220323358" maxlength="10" oninput="onPhoneInput(this)" onkeypress="return /[0-9]/.test(event.key)" autocomplete="tel">
+            </div>
+            <div class="fg-err" id="errPhone">Введите 10 цифр номера (без +7)</div>
+          </div>
+          <div class="fg">
+            <label class="fg-label">Электронная почта</label>
+            <input type="email" id="mEmail" placeholder="mail@example.com" oninput="clearErr(this)">
+            <div class="fg-err" id="errEmail">Некорректный адрес электронной почты</div>
+          </div>
+        </div>
+
+        <div class="fg">
+          <label class="fg-label">Адрес проживания</label>
+          <div class="addr-wrap">
+            <input type="text" id="mAddr" placeholder="г. Москва, ул. Ленина, д. 1" autocomplete="off" oninput="onAddrInput(this)">
+            <div class="addr-suggestions" id="addrSugg"></div>
+          </div>
+        </div>
+
+        <div class="fg">
+          <label class="fg-label">Тема обращения <span class="req">*</span></label>
+          <select id="mTema" onchange="clearErr(this)">
+            <option value="">— Выберите категорию —</option>
+            <option>Жилищные споры</option>
+            <option>Трудовые конфликты</option>
+            <option>Семейное право</option>
+            <option>Права потребителей</option>
+            <option>Административные дела</option>
+            <option>Страховые споры</option>
+            <option>Уголовные консультации</option>
+            <option>Иное</option>
+          </select>
+          <div class="fg-err" id="errTema">Выберите тему обращения</div>
+        </div>
+
+        <div class="fg">
+          <label class="fg-label">Описание ситуации <span class="req">*</span></label>
+          <textarea id="mDesc" placeholder="Опишите подробно: что произошло, когда, какие документы есть, чего хотите добиться..." oninput="clearErr(this)"></textarea>
+          <div class="fg-err" id="errDesc">Опишите ситуацию подробнее (минимум 20 символов)</div>
+        </div>
+
+        <div class="consent-row">
+          <input type="checkbox" id="mConsent">
+          <label for="mConsent">Я даю согласие на обработку моих персональных данных в соответствии с <a href="#" onclick="openLegalModal('fz152');return false">Федеральным законом № 152-ФЗ</a> «О персональных данных» и <a href="#" onclick="openLegalModal('privacy');return false">Политикой конфиденциальности</a></label>
+        </div>
+        <div class="fg-err" id="errConsent" style="margin-top:4px">Необходимо подтвердить согласие на обработку данных</div>
+
+        <div class="form-err-main" id="mErr"></div>
+        <button class="btn-submit" id="mBtn" onclick="submitRequest()"><span>Отправить обращение</span></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+
+/* ════════════════════════════════════════════════════════════
+   КАСТОМНЫЙ КУРСОР
+   Две точки: маленькая следует за мышью мгновенно,
+   кольцо — с небольшим «отставанием» (инерция).
+   Это создаёт плавный анимированный эффект курсора.
+════════════════════════════════════════════════════════════ */
+
+// Получаем DOM-элементы курсора
+const cur  = document.getElementById('cur');   // Маленькая точка
+const curR = document.getElementById('curR');  // Большое кольцо вокруг
+
+// Текущая позиция мыши (обновляется мгновенно)
+let mx = 0, my = 0;
+
+// Сглаженная позиция кольца (обновляется с отставанием)
+let rx = 0, ry = 0;
+
+// Слушаем движение мыши и сохраняем координаты
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; // Горизонтальная координата курсора
+  my = e.clientY; // Вертикальная координата курсора
+});
+
+// Анимационный цикл через requestAnimationFrame.
+// IIFE (немедленно вызываемая функция) запускает цикл сразу.
+// requestAnimationFrame вызывает raf() ~60 раз в секунду.
+(function raf() {
+  // Линейная интерполяция (lerp): кольцо движется на 12% от расстояния
+  // до цели за каждый кадр — создаёт эффект «притягивания» с инерцией
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+
+  // Точка следует за мышью точно (без задержки)
+  cur.style.left = mx + 'px';
+  cur.style.top  = my + 'px';
+
+  // Кольцо следует с плавным отставанием
+  curR.style.left = rx + 'px';
+  curR.style.top  = ry + 'px';
+
+  // Планируем следующий кадр
+  requestAnimationFrame(raf);
+})();
+
+/* ════════════════════════════════════════════════════════════
+   ПРОЗРАЧНАЯ ШАПКА ПРИ СКРОЛЛЕ
+   При прокрутке страницы вниз на 40px шапка получает
+   стекловидный фон и тонкую нижнюю границу.
+════════════════════════════════════════════════════════════ */
+
+window.addEventListener('scroll', () => {
+  // classList.toggle(класс, условие) — добавляет класс если true, убирает если false
+  // scrollY — количество пикселей, прокрученных от верха страницы
+  document.getElementById('hdr').classList.toggle('scrolled', scrollY > 40);
+});
+
+/* ════════════════════════════════════════════════════════════
+   АНИМАЦИЯ ПОЯВЛЕНИЯ ЭЛЕМЕНТОВ ПРИ СКРОЛЛЕ (Scroll Reveal)
+   Элементы с классом .reveal изначально невидимы (opacity:0).
+   Когда они появляются в области видимости браузера,
+   IntersectionObserver добавляет класс .visible → CSS-анимация.
+════════════════════════════════════════════════════════════ */
+
+// IntersectionObserver отслеживает пересечение элементов с viewport
+const ro = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {           // Элемент появился в области видимости
+      e.target.classList.add('visible'); // Запускаем CSS-анимацию появления
+      ro.unobserve(e.target);           // Отписываемся — анимация только один раз
+    }
+  });
+}, {
+  threshold: 0.12  // Срабатывает когда 12% элемента видно на экране
+});
+
+// Подписываем все элементы с классом .reveal на наблюдение
+document.querySelectorAll('.reveal').forEach(el => ro.observe(el));
+
+/* ════════════════════════════════════════════════════════════
+   СЧЁТЧИКИ ЦИФР (анимация числа от 0 до целевого значения)
+   Элементы с атрибутом data-target="2400" анимированно
+   считают от 0 до 2400 когда появляются на экране.
+════════════════════════════════════════════════════════════ */
+
+/**
+ * countUp(el, t) — анимирует число в элементе от 0 до t.
+ * @param {HTMLElement} el — DOM-элемент для отображения числа
+ * @param {number}      t  — целевое значение (конечное число)
+ */
+function countUp(el, t) {
+  let s = 0;              // Текущее значение счётчика (начинаем с 0)
+  const step = t / 60;   // Шаг за один кадр: делим на 60 для анимации ~1 секунда
+
+  // Рекурсивная анимация: tick() вызывает сама себя через requestAnimationFrame
+  (function tick() {
+    s = Math.min(s + step, t);          // Не превышаем целевое значение
+    el.textContent = Math.floor(s) + '+'; // Отображаем целую часть со знаком +
+    if (s < t) requestAnimationFrame(tick); // Продолжаем если ещё не дошли до t
+  })();
+}
+
+// Отдельный observer для элементов со счётчиками
+const cro = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    // Запускаем счётчик только для элементов с data-target
+    if (e.isIntersecting && e.target.dataset.target) {
+      countUp(e.target, +e.target.dataset.target); // + приводит строку к числу
+      cro.unobserve(e.target); // Считаем только один раз
+    }
+  });
+}, { threshold: 0.5 }); // Срабатывает при 50% видимости
+
+// Подписываем все элементы с атрибутом data-target
+document.querySelectorAll('[data-target]').forEach(el => cro.observe(el));
+
+/* ════════════════════════════════════════════════════════════
+   МОДАЛЬНОЕ ОКНО «ОСТАВИТЬ ОБРАЩЕНИЕ»
+════════════════════════════════════════════════════════════ */
+
+/**
+ * openModal() — открывает модальное окно с формой обращения.
+ * Блокирует прокрутку страницы чтобы фон не двигался.
+ */
+function openModal() {
+  document.getElementById('overlay').classList.add('open'); // CSS-класс делает окно видимым
+  document.body.style.overflow = 'hidden';                  // Блокируем скролл фона
+}
+
+/**
+ * closeModal() — закрывает модальное окно.
+ */
+function closeModal() {
+  document.getElementById('overlay').classList.remove('open');
+  document.body.style.overflow = ''; // Восстанавливаем скролл
+}
+
+// Закрытие модалки клавишей Escape — стандартное поведение для UX
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+});
+
+/* ════════════════════════════════════════════════════════════
+   ВАЛИДАЦИЯ ФОРМЫ — вспомогательные функции
+════════════════════════════════════════════════════════════ */
+
+/**
+ * showErr(id, msg) — показывает сообщение об ошибке под полем.
+ * @param {string} id  — ID элемента с текстом ошибки (например 'errFio')
+ * @param {string} msg — текст ошибки (если не передан — используется текущий)
+ */
+function showErr(id, msg) {
+  const e = document.getElementById(id);
+  if (e) {
+    e.textContent = msg || e.textContent; // Обновляем текст если передан
+    e.classList.add('show');              // CSS-класс .show делает элемент видимым
+  }
+}
+
+/**
+ * hideErr(id) — скрывает сообщение об ошибке под полем.
+ * @param {string} id — ID элемента с ошибкой
+ */
+function hideErr(id) {
+  const e = document.getElementById(id);
+  if (e) e.classList.remove('show');
+}
+
+/**
+ * clearErr(input) — убирает красную рамку с поля ввода.
+ * Вызывается при каждом изменении значения поля (oninput).
+ * @param {HTMLElement} input — поле ввода
+ */
+function clearErr(input) {
+  input.classList.remove('error'); // Убираем CSS-класс красной рамки
+}
+
+// Правила валидации для каждого поля:
+
+/**
+ * validateFio — ФИО должно быть не менее 5 символов.
+ * Минимум 5 символов исключает ввод одной буквы или случайных нажатий.
+ */
+function validateFio(v) { return v.trim().length >= 5; }
+
+/**
+ * validatePhone — телефон должен содержать ровно 10 цифр.
+ * Поле уже содержит только цифры (лишние символы убирает onPhoneInput).
+ * 10 цифр = номер без кода страны +7 (например: 9220323358)
+ */
+function validatePhone(v) { return /^\d{10}$/.test(v.replace(/\s/g, '')); }
+
+/**
+ * validateEmail — проверка формата email.
+ * Если поле пустое — считаем валидным (email необязателен).
+ * Регулярное выражение: часть@домен.зона
+ */
+function validateEmail(v) { return !v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
+
+/**
+ * validateDesc — описание должно быть не менее 20 символов.
+ * Это отсеивает бессмысленные обращения типа «помогите».
+ */
+function validateDesc(v) { return v.trim().length >= 20; }
+
+/* ════════════════════════════════════════════════════════════
+   МАСКА ТЕЛЕФОНА
+   Поле телефона принимает только цифры и ограничивает длину 10 символами.
+   Префикс +7 отображается отдельным HTML-элементом — не вводится пользователем.
+════════════════════════════════════════════════════════════ */
+
+/**
+ * onPhoneInput(inp) — обработчик ввода в поле телефона.
+ * Вызывается при каждом изменении значения (oninput в HTML).
+ * @param {HTMLInputElement} inp — поле ввода телефона
+ */
+function onPhoneInput(inp) {
+  // Удаляем все нецифровые символы из введённого значения
+  let val = inp.value.replace(/\D/g, '');
+
+  // Если пользователь начал с 7 или 8 (типичная ошибка) — убираем первую цифру
+  // Нам нужны только 10 цифр после +7
+  if (val.startsWith('7') || val.startsWith('8')) val = val.slice(1);
+
+  // Обрезаем до 10 цифр максимум
+  if (val.length > 10) val = val.slice(0, 10);
+
+  inp.value = val;   // Обновляем значение поля
+  clearErr(inp);     // Убираем подсветку ошибки при вводе
+}
+
+/* ════════════════════════════════════════════════════════════
+   АВТОДОПОЛНЕНИЕ АДРЕСА через Dadata API
+   Dadata — российский сервис подсказок адресов.
+   Бесплатный тариф: 10 000 запросов в день.
+   Регистрация и токен: https://dadata.ru
+════════════════════════════════════════════════════════════ */
+
+// Токен для доступа к Dadata API.
+// ЗАМЕНИТЕ НА СВОЙ ТОКЕН после регистрации на dadata.ru
+const DADATA_TOKEN = 'ВАШ_ТОКЕН_DADATA';
+
+// Таймер для debounce — задержки перед отправкой запроса
+let addrTimer = null;
+
+/**
+ * onAddrInput(inp) — обработчик ввода в поле адреса.
+ * Использует debounce: запрос к API отправляется только через 280мс
+ * после последнего нажатия клавиши. Это снижает количество запросов.
+ * @param {HTMLInputElement} inp — поле ввода адреса
+ */
+async function onAddrInput(inp) {
+  clearTimeout(addrTimer); // Сбрасываем предыдущий таймер
+
+  const q = inp.value.trim(); // Текущее значение поля
+
+  // Не запрашиваем если введено менее 3 символов
+  if (q.length < 3) {
+    document.getElementById('addrSugg').classList.remove('show');
+    return;
+  }
+
+  // Устанавливаем задержку 280мс перед запросом
+  addrTimer = setTimeout(async () => {
+    try {
+      // Запрос к Dadata API для получения подсказок адресов
+      const resp = await fetch('https://suggestions.dadata.ru/suggestions/api/4_1/rs/suggest/address', {
+        method: 'POST',
+        headers: {
+          'Content-Type':  'application/json',
+          'Accept':        'application/json',
+          'Authorization': 'Token ' + DADATA_TOKEN // Аутентификация по токену
+        },
+        body: JSON.stringify({
+          query:    q,     // Строка поиска
+          count:    7,     // Максимум 7 подсказок
+          language: 'ru'   // Ответ на русском языке
+        })
+      });
+
+      if (resp.ok) {
+        const data = await resp.json();
+        // suggestions — массив объектов с полями value (строка) и data (детали)
+        const items = (data.suggestions || []).map(s => ({
+          value: s.value,  // Полный строковый адрес для подстановки
+          data:  s.data    // Структурированные данные (город, улица, дом и т.д.)
+        }));
+        showAddrSugg(items);
+      } else {
+        // Если API недоступен — используем fallback со статичным списком городов
+        fallbackAddr(q);
+      }
+    } catch(e) {
+      // Любая сетевая ошибка → fallback
+      fallbackAddr(q);
+    }
+  }, 280);
+}
+
+/**
+ * fallbackAddr(q) — резервный поиск по статичному списку городов РФ.
+ * Используется если нет токена Dadata или нет подключения к интернету.
+ * @param {string} q — строка поиска
+ */
+function fallbackAddr(q) {
+  // Список крупных городов России для базовых подсказок
+  const cities = [
+    'г. Москва', 'г. Санкт-Петербург', 'г. Казань', 'г. Новосибирск',
+    'г. Екатеринбург', 'г. Нижний Новгород', 'г. Краснодар', 'г. Ростов-на-Дону',
+    'г. Уфа', 'г. Самара', 'г. Омск', 'г. Красноярск', 'г. Пермь', 'г. Воронеж',
+    'г. Челябинск', 'г. Волгоград', 'г. Саратов', 'г. Тюмень', 'г. Тольятти'
+  ];
+
+  const lower = q.toLowerCase();
+
+  const matches = cities
+    .filter(c => c.toLowerCase().includes(lower)) // Фильтруем совпадения
+    .slice(0, 5)                                   // Максимум 5 подсказок
+    .map(c => ({ value: c + ', ' }));              // Добавляем запятую — пользователь допишет улицу
+
+  showAddrSugg(matches);
+}
+
+/**
+ * showAddrSugg(items) — отображает список подсказок адресов.
+ * @param {Array} items — массив объектов { value: строка_адреса }
+ */
+function showAddrSugg(items) {
+  const box = document.getElementById('addrSugg');
+  if (!box) return;
+
+  // Если подсказок нет — скрываем выпадающий список
+  if (!items.length) { box.classList.remove('show'); return; }
+
+  // Генерируем HTML для каждой подсказки.
+  // data-addr хранит значение адреса безопасно в атрибуте
+  // (избегаем проблем с кавычками и спецсимволами в onclick)
+  box.innerHTML = items.map(i => {
+    // Экранируем спецсимволы HTML для безопасного использования в атрибуте
+    const safe = (i.value || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+    return `<div class="addr-sug-item" data-addr="${safe}">${i.value}</div>`;
+  }).join('');
+
+  // Предотвращаем потерю фокуса полем ввода при клике на подсказку.
+  // Без этого: blur у поля → скрытие списка → клик не успевает сработать.
+  // e.preventDefault() блокирует перевод фокуса, клик всё равно срабатывает.
+  box.onmousedown = e => e.preventDefault();
+
+  box.classList.add('show'); // Показываем выпадающий список
+}
+
+/**
+ * selectAddr(val) — подставляет выбранный адрес в поле ввода.
+ * @param {string} val — выбранный адрес
+ */
+function selectAddr(val) {
+  const inp = document.getElementById('mAddr');
+  if (inp) inp.value = val;
+
+  const box = document.getElementById('addrSugg');
+  if (box) box.classList.remove('show'); // Скрываем список после выбора
+}
+
+// Единый обработчик кликов на document (event delegation).
+// Работает корректно внутри модалки при любом состоянии DOM.
+// Проверяется при каждом клике на странице.
+document.addEventListener('click', e => {
+
+  // Если кликнули по подсказке адреса
+  const item = e.target.closest('.addr-sug-item');
+  if (item) {
+    e.stopPropagation(); // Останавливаем всплытие события
+    selectAddr(item.dataset.addr || item.textContent.trim());
+    return;
+  }
+
+  // Если кликнули вне поля адреса — скрываем список подсказок
+  if (!e.target.closest('.addr-wrap')) {
+    const box = document.getElementById('addrSugg');
+    if (box) box.classList.remove('show');
+  }
+});
+
+/* ════════════════════════════════════════════════════════════
+   ОТПРАВКА ФОРМЫ ОБРАЩЕНИЯ
+════════════════════════════════════════════════════════════ */
+
+/**
+ * submitRequest() — валидирует форму и отправляет обращение на сервер.
+ * Async-функция: использует await для асинхронного fetch-запроса.
+ */
+async function submitRequest() {
+
+  // ── Сбор значений из полей формы ──────────────────────────
+  const fio     = document.getElementById('mFio').value.trim();
+  const phone   = document.getElementById('mPhone').value.replace(/\D/g, ''); // Только цифры
+  const email   = document.getElementById('mEmail').value.trim();
+  const addr    = document.getElementById('mAddr').value.trim();
+  const tema    = document.getElementById('mTema').value;
+  const desc    = document.getElementById('mDesc').value.trim();
+  const consent = document.getElementById('mConsent').checked; // true/false
+
+  // ── Сброс предыдущих ошибок ───────────────────────────────
+  // Убираем все сообщения об ошибках перед новой проверкой
+  ['errFio','errPhone','errEmail','errTema','errDesc','errConsent'].forEach(hideErr);
+
+  // Убираем красные рамки с полей (опциональная цепочка ?. — защита от null)
+  ['mFio','mPhone','mEmail','mTema','mDesc'].forEach(id =>
+    document.getElementById(id)?.classList.remove('error')
+  );
+
+  document.getElementById('mErr').textContent = ''; // Очищаем общую ошибку
+
+  // ── Валидация каждого поля ─────────────────────────────────
+  // ok = false если хотя бы одно поле не прошло проверку
+  let ok = true;
+
+  if (!validateFio(fio)) {
+    showErr('errFio');
+    document.getElementById('mFio').classList.add('error'); // Красная рамка
+    ok = false;
+  }
+  if (!validatePhone(phone)) {
+    showErr('errPhone');
+    document.getElementById('mPhone').classList.add('error');
+    ok = false;
+  }
+  if (!validateEmail(email)) {
+    showErr('errEmail');
+    document.getElementById('mEmail').classList.add('error');
+    ok = false;
+  }
+  if (!tema) {
+    showErr('errTema');
+    document.getElementById('mTema').classList.add('error');
+    ok = false;
+  }
+  if (!validateDesc(desc)) {
+    showErr('errDesc');
+    document.getElementById('mDesc').classList.add('error');
+    ok = false;
+  }
+  if (!consent) {
+    showErr('errConsent'); // Обязательное согласие на обработку данных
+    ok = false;
+  }
+
+  // Если есть ошибки — прекращаем отправку, пользователь видит подсветку
+  if (!ok) return;
+
+  // ── Отправка запроса ──────────────────────────────────────
+  const btn = document.getElementById('mBtn');
+  btn.disabled = true;                                   // Блокируем повторное нажатие
+  btn.querySelector('span').textContent = 'Отправляем...'; // Меняем текст кнопки
+
+  try {
+    // fetch — встроенный браузерный API для HTTP-запросов
+    const r = await fetch('/api/requests', {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify({
+        client_name:    fio,
+        client_phone:   '+7' + phone, // Добавляем код страны
+        client_email:   email,
+        client_address: addr,
+        tema,
+        description:    desc
+      })
+    });
+
+    const d = await r.json(); // Парсим JSON-ответ сервера
+
+    // Если HTTP-статус не 2xx — выбрасываем ошибку с текстом от сервера
+    if (!r.ok) throw new Error(d.error || 'Ошибка сервера');
+
+    // ── Успешная отправка: заменяем форму экраном успеха ────
+    document.getElementById('modalContent').innerHTML = `
+      <div class="success-state">
+        <div class="success-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke-width="1.5">
+            <polyline points="20,6 9,17 4,12"/>
+          </svg>
+        </div>
+        <h3>Обращение принято</h3>
+        <p>Ваша заявка зарегистрирована.<br>Специалист свяжется с вами в течение 1–3 рабочих дней.</p>
+        <div class="success-num">
+          <strong>#${d.request_number}</strong>
+          <small>Номер обращения — сохраните для проверки статуса</small>
+        </div>
+      </div>`;
+
+  } catch(e) {
+    // Показываем ошибку под формой и разблокируем кнопку
+    document.getElementById('mErr').textContent = e.message;
+    btn.disabled = false;
+    btn.querySelector('span').textContent = 'Отправить обращение';
+  }
+}
+
+/* ════════════════════════════════════════════════════════════
+   ПРОВЕРКА СТАТУСА ОБРАЩЕНИЯ
+   Клиент может проверить статус по номеру обращения
+   и последним 4 цифрам телефона.
+════════════════════════════════════════════════════════════ */
+
+/**
+ * checkStatus() — запрашивает статус обращения по номеру и телефону.
+ */
+async function checkStatus() {
+  const num   = document.getElementById('stNum').value.trim();
+  const phone = document.getElementById('stPhone').value.replace(/\D/g, ''); // Только цифры
+  const el    = document.getElementById('stResult'); // Блок для отображения результата
+
+  // Проверяем что оба поля заполнены (телефон минимум 4 цифры)
+  if (!num || phone.length < 4) {
+    el.className = 'status-result show';
+    el.innerHTML = '<p style="color:var(--red);font-size:.87rem">Введите номер обращения и 4 цифры телефона</p>';
+    return;
+  }
+
+  try {
+    // Запрашиваем статус через GET с параметрами в URL
+    const r = await fetch(`/api/requests/status?number=${num}&phone=${phone}`);
+    const d = await r.json();
+
+    if (!r.ok) throw new Error(d.error);
+
+    // Карта статусов: ключ → { l: метка, c: цвет-фона }
+    const sm = {
+      new:         { l: 'Новое',    c: '#2563eb' },
+      in_progress: { l: 'В работе', c: '#d97706' },
+      closed:      { l: 'Завершено',c: '#16a34a' }
+    };
+
+    // Получаем данные статуса или дефолтные если неизвестный
+    const s = sm[d.status] || { l: d.status, c: '#6e6a60' };
+
+    el.className = 'status-result show'; // Показываем блок результата
+
+    // Формируем HTML с данными обращения
+    el.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px">
+        <strong style="font-family:'Playfair Display',serif;font-size:1.2rem">Обращение #${d.number}</strong>
+        <span style="background:${s.c};color:#fff;padding:4px 16px;font-size:.72rem;letter-spacing:.08em">${s.l}</span>
+      </div>
+      <p style="font-size:.84rem;color:var(--muted);margin-bottom:8px">
+        <strong style="color:var(--ink)">Тема:</strong> ${d.tema || '—'}
+      </p>
+      <p style="font-size:.84rem;color:var(--muted);margin-bottom:14px">
+        <strong style="color:var(--ink)">Описание:</strong>
+        ${(d.description || '').substring(0, 150)}${(d.description || '').length > 150 ? '...' : ''}
+      </p>
+      ${d.lawyer_name
+        ? `<p style="font-size:.84rem;color:var(--muted);margin-bottom:14px">
+             <strong style="color:var(--ink)">Юрист:</strong> ${d.lawyer_name}
+           </p>`
+        : ''}
+      ${d.response
+        ? `<div style="background:var(--warm);padding:18px 22px;border-left:2px solid var(--gold);margin-top:14px">
+             <div style="font-size:.67rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:10px">Ответ юриста</div>
+             <p style="font-size:.88rem;line-height:1.8">${d.response}</p>
+           </div>`
+        : '<p style="font-size:.85rem;color:var(--muted);margin-top:10px">Ожидайте — специалист скоро свяжется с вами.</p>'}
+      <p style="font-size:.74rem;color:#aaa;margin-top:16px">
+        Дата подачи: ${new Date(d.created_at).toLocaleString('ru-RU')}
+      </p>`;
+
+  } catch(e) {
+    el.className = 'status-result show';
+    el.innerHTML = `<p style="color:var(--red);font-size:.87rem">${e.message}</p>`;
+  }
+}
+
+/* ════════════════════════════════════════════════════════════
+   МОДАЛЬНЫЕ ОКНА ЮРИДИЧЕСКИХ ДОКУМЕНТОВ
+   Открываются по клику на ссылки «ФЗ № 152-ФЗ» и «Политика конфиденциальности»
+   в форме обращения.
+════════════════════════════════════════════════════════════ */
+
+/**
+ * openLegalModal(type) — открывает модалку с текстом правового документа.
+ * @param {string} type — 'fz152' или 'privacy'
+ */
+function openLegalModal(type) {
+
+  // Объект с содержимым для каждого типа документа
+  const content = {
+    fz152: {
+      title: 'ФЗ № 152-ФЗ «О персональных данных»',
+      body:  `<p style="margin-bottom:14px">Настоящим вы даёте согласие на обработку следующих персональных данных:</p>
+<ul style="margin:0 0 16px 20px;line-height:1.9;color:var(--muted)">
+  <li>Фамилия, имя, отчество</li><li>Номер телефона</li>
+  <li>Адрес электронной почты</li><li>Адрес проживания</li>
+  <li>Сведения о правовой ситуации</li>
+</ul>
+<p style="margin-bottom:12px"><strong>Цель:</strong> <span style="color:var(--muted)">оказание бесплатной юридической помощи (ФЗ № 324-ФЗ).</span></p>
+<p style="margin-bottom:12px"><strong>Правовое основание:</strong> <span style="color:var(--muted)">ФЗ от 27.07.2006 № 152-ФЗ «О персональных данных».</span></p>
+<p style="margin-bottom:12px"><strong>Срок хранения:</strong> <span style="color:var(--muted)">в течение срока оказания помощи и 3 лет после.</span></p>
+<p><strong>Отзыв согласия:</strong> <span style="color:var(--muted)">направьте заявление на <a href="mailto:info@legalaid.ru" style="color:var(--gold)">info@legalaid.ru</a>.</span></p>`
+    },
+    privacy: {
+      title: 'Политика конфиденциальности',
+      body:  `<p style="margin-bottom:12px"><strong>1. Общие положения</strong></p>
+<p style="margin-bottom:16px;color:var(--muted)">Политика определяет порядок обработки и защиты персональных данных пользователей сайта «Социальный Адвокат».</p>
+<p style="margin-bottom:12px"><strong>2. Собираемые данные</strong></p>
+<p style="margin-bottom:16px;color:var(--muted)">ФИО, телефон, email, адрес, описание правовой ситуации. Данные используются исключительно для оказания юридической помощи.</p>
+<p style="margin-bottom:12px"><strong>3. Использование данных</strong></p>
+<p style="margin-bottom:16px;color:var(--muted)">Данные передаются закреплённому юристу. Мы не передаём данные третьим лицам в коммерческих целях и не используем их для рекламы.</p>
+<p style="margin-bottom:12px"><strong>4. Защита данных</strong></p>
+<p style="margin-bottom:16px;color:var(--muted)">Применяются технические меры защиты: шифрование передачи, ограниченный доступ к базе данных, регулярное резервное копирование.</p>
+<p style="margin-bottom:12px"><strong>5. Контакты</strong></p>
+<p style="color:var(--muted)">По вопросам обработки данных: <a href="mailto:info@legalaid.ru" style="color:var(--gold)">info@legalaid.ru</a></p>`
+    }
+  };
+
+  const c = content[type]; // Берём нужный документ по типу
+
+  // Заполняем заголовок и тело модалки
+  document.getElementById('legalTitle').textContent = c.title;
+  document.getElementById('legalBody').innerHTML    = c.body;
+
+  // Открываем модалку и блокируем скролл фона
+  document.getElementById('legalOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+/**
+ * closeLegalModal() — закрывает модалку юридического документа.
+ */
+function closeLegalModal() {
+  document.getElementById('legalOverlay').classList.remove('open');
+  document.body.style.overflow = ''; // Восстанавливаем скролл страницы
+}
+</script>
+
+<!-- LEGAL MODALS -->
+<div class="overlay" id="legalOverlay" onclick="if(event.target===this)closeLegalModal()" style="z-index:1100">
+  <div class="modal" style="max-width:580px">
+    <div class="modal-head">
+      <div><h2 id="legalTitle" style="font-size:1.4rem"></h2></div>
+      <button class="modal-x" onclick="closeLegalModal()">✕</button>
+    </div>
+    <div class="modal-body" id="legalBody" style="font-size:.9rem;line-height:1.8"></div>
+  </div>
+</div>
+
+</body>
+</html>

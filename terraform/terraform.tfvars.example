@@ -1,0 +1,11 @@
+cloud_id              = "<your-cloud-id>"
+folder_id             = "<your-folder-id>"
+zone                  = "ru-central1-a"
+project_name          = "social-advocate"
+ssh_public_key_path   = "~/.ssh/id_ed25519.pub"
+ssh_allowed_cidr       = "<your-public-ip>/32"
+app_artifact_bucket    = "<globally-unique-bucket-name>"
+# Set credentials outside this file using TF_VAR_storage_access_key
+# and TF_VAR_storage_secret_key. Never commit real credentials.
+storage_access_key     = ""
+storage_secret_key     = ""
